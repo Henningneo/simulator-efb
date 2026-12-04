@@ -533,3 +533,5 @@ svg.tlr-bar .mk.tod { stroke: #f2c200; } svg.tlr-bar .t.tod { fill: #f2c200; }
 .fuel-tbl tr.total td { border-top: 2px solid var(--accent); font-weight: 800; font-size: 17px; color: var(--accent); padding-top: 6px; }
 .fuel-tbl tr.muted td { color: var(--text-muted); }
 .docv-zoom button[data-z="0"] { font-size: 13px; border-left: 1px solid var(--border); padding-left: 8px; margin-left: 2px; }
+.docv-link.sub { padding-left: 14px; font-size: 13px; }
+.docv-content::after { content: ""; display: block; height: 60vh; }

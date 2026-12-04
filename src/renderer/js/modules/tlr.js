@@ -3,6 +3,7 @@
 import { esc, num, asArray } from '../util.js';
 
 const n = v => (v === undefined || v === null || v === '' || isNaN(Number(v)) ? null : Number(v));
+const qnh = v => (n(v) === null ? '–' : n(v) < 40 ? `${Number(v).toFixed(2)} inHg` : `${num(v)} hPa`);
 const show = (v, unit = '') => (n(v) === null ? (v ? esc(v) : '–') : num(v) + (unit ? ' ' + unit : ''));
 
 // SimBrief gibt keine Längeneinheit mit aus. Pistenlängen liegen in Metern bei etwa
@@ -26,10 +27,9 @@ function barSvg(total, marks, unit) {
       return `<line x1="${xv}" x2="${xv}" y1="${up ? 26 : 34}" y2="${up ? 58 : 66}" class="mk ${m.cls}"/>
         <text x="${xv}" y="${up ? 20 : 82}" text-anchor="${xv > 900 ? 'end' : xv < 100 ? 'start' : 'middle'}" class="t ${m.cls}">${esc(m.label)} ${num(m.v)}</text>`;
     }).join('')}
-    <text x="${end}" y="${up2(marks) ? 82 : 20}" text-anchor="end" class="t">${num(total)} ${unit}</text>
+    <text x="${L}" y="20" text-anchor="start" class="t">Bahn ${num(total)} ${unit}</text>
   </svg>`;
 }
-const up2 = marks => marks.filter(m => n(m.v)).length % 2 === 1;
 
 export function tlrHtml(s) {
   const t = s && s.tlr;
@@ -63,7 +63,7 @@ export function tlrHtml(s) {
           { label: 'Startabbruch', v: plan.distance_reject, cls: 'asd' },
           { label: 'Startstrecke', v: plan.distance_continue, cls: 'tod' }
         ], lu)}
-        <p class="hint" style="margin:4px 0 0">Bedingungen: Wind ${show(c.wind_direction)}°/${show(c.wind_speed)} kt · ${show(c.temperature)} °C · QNH ${show(c.altimeter)} · Bahn ${esc(c.surface_condition || '–')} · Gegenwind ${show(plan.headwind_component)} kt, Seitenwind ${show(plan.crosswind_component)} kt · Reserve ${show(plan.distance_margin, lu)}</p>
+        <p class="hint" style="margin:4px 0 0">Bedingungen: Wind ${show(c.wind_direction)}°/${show(c.wind_speed)} kt · ${show(c.temperature)} °C · QNH ${qnh(c.altimeter)} · Bahn ${esc(c.surface_condition || '–')} · Gegenwind ${show(plan.headwind_component)} kt, Seitenwind ${show(plan.crosswind_component)} kt · Reserve ${show(plan.distance_margin, lu)}</p>
       </div>`);
       if (rwys.length > 1) {
         out.push(`<div class="card"><h3>Alle Bahnen ${esc(c.airport_icao || '')}</h3><div class="tbl-wrap"><table class="tbl ofp-tbl">
@@ -111,11 +111,16 @@ export function tlrRunway(s, isTo, rwy) {
   if (!part) return null;
   const rwys = asArray(part.runway);
   const cond = part.conditions || {};
+  const apt = isTo ? s.origin.icao_code : s.destination.icao_code;
+  if (apt && cond.airport_icao && apt !== cond.airport_icao) return null;
   const id = String(rwy || cond.planned_runway || '').toUpperCase();
   const r = rwys.find(x => String(x.identifier).toUpperCase() === id) || null;
   if (!r) return null;
   return { r, cond, part, unit: lengthUnit(rwys), num: n };
 }
+
+// Strecken für den Vergleich in Metern (wie im eigenen Rechner)
+const toM = (v, unit) => (n(v) === null ? '–' : unit === 'ft' ? num(Math.round(n(v) * 0.3048)) + ' m' : num(v) + ' m');
 
 // Kompakter Vergleich mit den SimBrief-Werten aus dem OFP
 export function sbCompareHtml(s, isTo, rwy) {
@@ -131,7 +136,7 @@ export function sbCompareHtml(s, isTo, rwy) {
     const wet = /wet/i.test(cond.surface_condition || '');
     const d = (wet ? part.distance_wet : part.distance_dry) || part.distance_dry || {};
     cells = [cell('VREF', show(d.speeds_vref)), cell('CONF', esc(d.flap_setting || cond.flap_setting || '–')), cell('Bremse', esc(d.brake_setting || '–')),
-      cell('Strecke', show(d.actual_distance, t.unit)), cell('Faktorisiert', show(d.factored_distance, t.unit))];
+      cell('Strecke', toM(d.actual_distance, t.unit)), cell('Faktorisiert', toM(d.factored_distance, t.unit))];
   }
   return `<div class="card sbc"><div class="sbc-head">SimBrief (OFP) · ${esc(cond.airport_icao || '')} RWY ${esc(r.identifier)} · ${show(cond.planned_weight, s.unit)}, ${show(cond.temperature)} °C, Wind ${show(cond.wind_direction)}°/${show(cond.wind_speed)} kt</div>
     <div class="sbc-row">${cells.join('')}</div></div>`;

@@ -51,6 +51,33 @@ function sanitize(html) {
   return root;
 }
 
+// SimBrief-Lesezeichen (Kommentare) in Anker umwandeln
+function bookmarkSections(root) {
+  const doc = root.ownerDocument;
+  const walker = doc.createTreeWalker(root, NodeFilter.SHOW_COMMENT);
+  const found = [];
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const c of nodes) {
+    const m = /^BKMK\/\/\/(.+?)\/\/\/(\d+)$/.exec(c.nodeValue.trim());
+    if (!m) continue;
+    const a = doc.createElement('span');
+    a.className = 'ofp-anchor';
+    a.dataset.sec = 'b' + found.length;
+    c.replaceWith(a);
+    found.push({ id: a.dataset.sec, label: m[1].trim(), lvl: Number(m[2]) });
+  }
+  // Steht das erste Lesezeichen ganz am Anfang, ersetzt es den Eintrag „OFP“ für den Kopf
+  if (found.length) {
+    const first = root.querySelector('.ofp-anchor');
+    const before = doc.createRange();
+    before.setStart(root, 0);
+    before.setEndBefore(first);
+    if (!before.toString().trim()) found[0].first = true;
+  }
+  return found;
+}
+
 // Anker vor erkannte Überschriften setzen; liefert die Liste der Abschnitte
 function anchorSections(root) {
   const found = [];
@@ -74,7 +101,8 @@ function anchorSections(root) {
         continue;
       }
       let hit = null;
-      const kind = KINDS.find(k => !used.has(k[0]) && k[2].test(line));
+      // Überschriften enthalten keine Ziffern (sonst trifft z. B. "WX PROG 2912" im Kopf); Ausnahme ATC-Flugplan
+      const kind = KINDS.find(k => !used.has(k[0]) && k[2].test(line) && (k[0] === 'atc' || !/\d/.test(line)));
       if (kind) hit = { id: kind[0], label: kind[1] };
       else {
         for (const g of GENERIC) {
@@ -151,7 +179,10 @@ export default {
       }
 
       const root = sanitize(s.planHtml);
-      const secs = anchorSections(root);
+      // SimBrief markiert die Abschnitte selbst mit Lesezeichen-Kommentaren (<!--BKMK///Titel///Ebene-->).
+      // Gibt es sie, gelten nur sie; sonst Erkennung aus dem Text.
+      const bk = bookmarkSections(root);
+      const secs = bk.length ? bk : anchorSections(root);
       // Fallback: Blattgrenzen als Abschnitte
       if (secs.length < 2) {
         root.querySelectorAll('.docv-break').forEach((b, i) => {
@@ -162,7 +193,7 @@ export default {
           secs.push({ id: 'p' + (i + 2), label: 'Seite ' + (i + 2) });
         });
       }
-      const toc = [{ id: 'head', label: 'Head OFP' }, ...secs];
+      const toc = bk.length && bk[0].first ? secs : [{ id: 'head', label: 'OFP' }, ...secs];
 
       page.innerHTML = `${head}
         <div class="docv">
@@ -177,7 +208,7 @@ export default {
           </div>
           <aside class="docv-toc">
             <div class="docv-toc-title">Auf dieser Seite</div>
-            ${toc.map(x => `<a href="#" class="docv-link" data-sec="${esc(x.id)}">${esc(x.id === 'head' ? 'OFP' : x.label)}</a>`).join('')}
+            ${toc.map(x => `<a href="#" class="docv-link ${x.lvl ? 'sub' : ''}" data-sec="${esc(x.id)}">${esc(x.label)}</a>`).join('')}
             <div class="docv-toc-foot">Generiert ${s.generated ? esc(s.generated.toISOString().replace('T', ' ').slice(0, 16)) + ' UTC' : '–'}</div>
           </aside>
         </div>`;
@@ -197,13 +228,24 @@ export default {
       links.forEach(a => a.addEventListener('click', ev => {
         ev.preventDefault();
         const t = anchors.find(x => x.dataset.sec === a.dataset.sec);
-        if (t) scroller.scrollTo({ top: Math.max(0, topOf(t) - 8), behavior: 'smooth' });
+        if (t) {
+          lockUntil = Date.now() + 900;
+          setActive(a.dataset.sec);
+          scroller.scrollTo({ top: Math.max(0, topOf(t) - 8), behavior: 'smooth' });
+        }
       }));
       const setActive = id => links.forEach(a => a.classList.toggle('active', a.dataset.sec === id));
+      let lockUntil = 0;
       const onScroll = () => {
+        if (Date.now() < lockUntil) return;
         const y = scroller.scrollTop + 40;
-        let cur = 'head';
-        for (const a of anchors) if (topOf(a) <= y) cur = a.dataset.sec;
+        let cur = anchors[0] ? anchors[0].dataset.sec : 'head';
+        let curTop = -Infinity;
+        // bei gleicher Höhe gilt der erste Anker (z. B. „OFP“ vor „Summary and Fuel“)
+        for (const a of anchors) {
+          const tp = topOf(a);
+          if (tp <= y && tp > curTop + 2 && links.some(l => l.dataset.sec === a.dataset.sec)) { cur = a.dataset.sec; curTop = tp; }
+        }
         setActive(cur);
       };
       scroller.addEventListener('scroll', onScroll, { passive: true });
@@ -263,4 +305,4 @@ export default {
   }
 };
 
-export { sanitize, anchorSections };
+export { sanitize, anchorSections, bookmarkSections };

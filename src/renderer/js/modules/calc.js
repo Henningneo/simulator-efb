@@ -499,6 +499,9 @@ export default {
           v.rwyHdg = hdgFromRwy(apt.plan_rwy);
         }
         if (apt.elevation !== undefined) v.elev = Number(apt.elevation);
+        // Piste der SimBrief-Startbahnanalyse hat Vorrang (dieselbe Bahn wie im OFP geplant)
+        const part = s.tlr && (isTo ? s.tlr.takeoff : s.tlr.landing);
+        if (part && part.conditions && part.conditions.planned_runway && part.conditions.airport_icao === apt.icao_code) v.rwy = String(part.conditions.planned_runway);
         const tr = tlrRunway(s, isTo, v.rwy);
         let msg = `Übernommen: Gewicht, Piste und Platzhöhe ${apt.icao_code || ''}.`;
         if (tr) {
