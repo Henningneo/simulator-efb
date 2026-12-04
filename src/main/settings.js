@@ -72,6 +72,7 @@ const DEFAULTS = {
   weather: { source: 'vatsim', metarTafKey: '' },
   aircraft: { type: 'A320' },
   perf: { fenixUrl: '' },
+  pinnedNav: [],
   alwaysOnTop: false,
   zoom: 1,
   panels: DEFAULT_PANELS,

@@ -583,3 +583,20 @@ svg.tlr-bar .mk.tod { stroke: #f2c200; } svg.tlr-bar .t.tod { fill: #f2c200; }
 .perf-result { margin-top: 16px; }
 .perf-result.stale { opacity: .45; }
 .perf-result.stale::before { content: "Eingaben geändert – Calculate drücken"; display: block; color: var(--warn, #f2c200); font-size: 13px; margin-bottom: 6px; opacity: 1; }
+
+/* Angepinnte Navigationseinträge */
+.nav-item { position: relative; }
+.nav-item .nav-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav-item.pinned { padding-right: 30px; }
+.nav-pin {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  display: grid; place-items: center; width: 24px; height: 24px;
+  border-radius: 50%; color: var(--nav-group-text); opacity: 0; transition: opacity .12s, background .12s;
+}
+.nav-pin svg { width: 15px !important; height: 15px !important; }
+.nav-item:hover .nav-pin, .nav-item:focus-visible .nav-pin { opacity: .75; }
+.nav-pin:hover { opacity: 1 !important; background: rgba(255, 255, 255, 0.14); color: var(--nav-text); }
+.nav-item.pinned .nav-pin { opacity: .9; color: var(--accent); }
+.nav-item.pinned .nav-pin svg { fill: currentColor; }
+.nav-item.active .nav-pin { color: inherit; }
+.nav-group-pinned { margin-top: 6px; }

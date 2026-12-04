@@ -107,11 +107,26 @@ function rebuildNav() {
     const ia = GROUP_ORDER.indexOf(a), ib = GROUP_ORDER.indexOf(b);
     return (ia < 0 ? 50 : ia) - (ib < 0 ? 50 : ib);
   });
-  nav.innerHTML = order
-    .map(g => `<div class="nav-group">${esc(g)}</div>` +
-      groups.get(g).map(m => `<button class="nav-item" data-id="${esc(m.id)}"><span class="nav-ic">${icon(m.icon)}</span><span>${esc(m.title)}</span></button>`).join(''))
+  const pinned = (ctx.settings.pinnedNav || []).filter(id => modules.some(m => m.id === id));
+  const item = m => {
+    const on = pinned.includes(m.id);
+    return `<button class="nav-item${on ? ' pinned' : ''}" data-id="${esc(m.id)}"><span class="nav-ic">${icon(m.icon)}</span><span class="nav-label">${esc(m.title)}</span>` +
+      `<span class="nav-pin" role="button" tabindex="-1" data-pin="${esc(m.id)}" title="${on ? 'Lösen' : 'Oben anpinnen'}">${icon('pin')}</span></button>`;
+  };
+  const pinHtml = pinned.length
+    ? `<div class="nav-group nav-group-pinned">Angepinnt</div>` + pinned.map(id => item(modules.find(m => m.id === id))).join('')
+    : '';
+  nav.innerHTML = pinHtml + order
+    .map(g => {
+      const list = groups.get(g).filter(m => !pinned.includes(m.id));
+      return list.length ? `<div class="nav-group">${esc(g)}</div>` + list.map(item).join('') : '';
+    })
     .join('');
-  nav.querySelectorAll('.nav-item').forEach(b => b.addEventListener('click', () => navigate(b.dataset.id)));
+  nav.querySelectorAll('.nav-item').forEach(b => b.addEventListener('click', e => {
+    const pin = e.target.closest('.nav-pin');
+    if (pin) { e.stopPropagation(); togglePin(pin.dataset.pin); return; }
+    navigate(b.dataset.id);
+  }));
 
   // Seiten entfernen, deren Panel gelöscht oder geändert wurde
   for (const [id, entry] of mounted) {
@@ -123,6 +138,14 @@ function rebuildNav() {
   }
   if (current && !modules.find(m => m.id === current)) current = null;
   markActive();
+}
+
+async function togglePin(id) {
+  const list = [...(ctx.settings.pinnedNav || [])];
+  const i = list.indexOf(id);
+  if (i >= 0) list.splice(i, 1); else list.push(id);
+  await ctx.saveSettings({ pinnedNav: list });
+  rebuildNav();
 }
 
 function markActive() {
