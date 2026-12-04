@@ -1,0 +1,20 @@
+{
+  "name": "Vorlage – eigene Checkliste",
+  "aircraft": "",
+  "disclaimer": "Diese Datei kopieren, in Dokumente\\SimEFB\\checklists ablegen und anpassen. c = Challenge, r = Response.",
+  "sections": [
+    {
+      "title": "BEISPIEL",
+      "items": [
+        {
+          "c": "PUNKT 1",
+          "r": "ANTWORT"
+        },
+        {
+          "c": "PUNKT 2",
+          "r": "ANTWORT"
+        }
+      ]
+    }
+  ]
+}

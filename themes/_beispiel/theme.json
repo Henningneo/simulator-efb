@@ -1,0 +1,15 @@
+{
+  "name": "Mein Theme",
+  "extends": "lufthansa",
+  "order": 10,
+  "brandTitle": "Meine Airline",
+  "brandSubtitle": "Electronic Flight Bag",
+  "vars": {
+    "--accent": "#C8102E",
+    "--accent-text": "#FFFFFF",
+    "--nav-active-bg": "#C8102E",
+    "--nav-active-text": "#FFFFFF",
+    "--topbar-bg": "#1A1A1A",
+    "--brand-accent-bar": "#C8102E"
+  }
+}

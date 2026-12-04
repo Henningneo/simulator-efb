@@ -1,0 +1,1 @@
+Optional: icon.ico (256x256) hier ablegen, dann wird es beim Build als Programmsymbol verwendet.

@@ -1,0 +1,269 @@
+{
+  "name": "A320 Family – Normal Checklist",
+  "aircraft": "A320",
+  "disclaimer": "Aufbau und Punkte angelehnt an die Airbus Normal Checklist der A318/A319/A320/A321 (aktuelle Fassung mit LINE-UP, ECAM-Memo-Prüfung und SECURING THE AIRCRAFT). Airlines haben eigene Varianten. Nur für die Flugsimulation, nicht für den realen Flugbetrieb.",
+  "sections": [
+    {
+      "title": "COCKPIT PREP",
+      "items": [
+        {
+          "c": "GEAR PINS & COVERS",
+          "r": "REMOVED"
+        },
+        {
+          "c": "SIGNS",
+          "r": "ON/AUTO"
+        },
+        {
+          "c": "ADIRS",
+          "r": "NAV"
+        },
+        {
+          "c": "FUEL QUANTITY",
+          "r": "___ KG"
+        },
+        {
+          "c": "TO DATA",
+          "r": "SET"
+        },
+        {
+          "c": "BARO REF",
+          "r": "___ (BOTH)"
+        }
+      ]
+    },
+    {
+      "title": "BEFORE START",
+      "items": [
+        {
+          "c": "PARKING BRAKE",
+          "r": "___"
+        },
+        {
+          "c": "T.O SPEEDS & THRUST",
+          "r": "___ (BOTH)"
+        },
+        {
+          "c": "WINDOWS / DOORS",
+          "r": "CLOSED (BOTH)"
+        },
+        {
+          "c": "BEACON",
+          "r": "ON"
+        }
+      ]
+    },
+    {
+      "title": "AFTER START",
+      "items": [
+        {
+          "c": "ANTI ICE",
+          "r": "___"
+        },
+        {
+          "c": "ECAM STATUS",
+          "r": "CHECKED"
+        },
+        {
+          "c": "PITCH TRIM",
+          "r": "___ %"
+        },
+        {
+          "c": "RUDDER TRIM",
+          "r": "ZERO"
+        }
+      ]
+    },
+    {
+      "title": "TAXI",
+      "items": [
+        {
+          "c": "FLIGHT CONTROLS",
+          "r": "CHECKED (BOTH)"
+        },
+        {
+          "c": "FLT INST",
+          "r": "CHECKED (BOTH)"
+        },
+        {
+          "c": "BRIEFING",
+          "r": "CONFIRMED"
+        },
+        {
+          "c": "FLAP SETTING",
+          "r": "CONF ___ (BOTH)"
+        },
+        {
+          "c": "V1, VR, V2 / FLX TEMP",
+          "r": "___ (BOTH)"
+        },
+        {
+          "c": "ATC",
+          "r": "SET"
+        },
+        {
+          "c": "ECAM MEMO",
+          "r": "TO NO BLUE",
+          "n": "AUTO BRK MAX · SIGNS ON · CABIN READY · SPLRS ARM · FLAPS TO · TO CONFIG NORMAL"
+        }
+      ]
+    },
+    {
+      "title": "LINE-UP",
+      "items": [
+        {
+          "c": "T.O RWY",
+          "r": "___ (BOTH)"
+        },
+        {
+          "c": "TCAS",
+          "r": "TA OR TA/RA"
+        },
+        {
+          "c": "PACK 1 & 2",
+          "r": "___"
+        }
+      ]
+    },
+    {
+      "title": "AFTER TAKEOFF / CLIMB",
+      "items": [
+        {
+          "c": "LDG GEAR",
+          "r": "UP"
+        },
+        {
+          "c": "FLAPS",
+          "r": "RETRACTED"
+        },
+        {
+          "c": "PACKS",
+          "r": "ON"
+        },
+        {
+          "c": "BARO REF",
+          "r": "___ (BOTH)",
+          "n": "Beim Durchsteigen der Transition Altitude"
+        }
+      ]
+    },
+    {
+      "title": "APPROACH",
+      "items": [
+        {
+          "c": "BRIEFING",
+          "r": "CONFIRMED"
+        },
+        {
+          "c": "ECAM STATUS",
+          "r": "CHECKED"
+        },
+        {
+          "c": "SEAT BELTS",
+          "r": "ON"
+        },
+        {
+          "c": "BARO REF",
+          "r": "___ (BOTH)"
+        },
+        {
+          "c": "MINIMUM",
+          "r": "___ (BOTH)"
+        },
+        {
+          "c": "AUTO BRAKE",
+          "r": "___"
+        },
+        {
+          "c": "ENG MODE SEL",
+          "r": "___"
+        }
+      ]
+    },
+    {
+      "title": "LANDING",
+      "items": [
+        {
+          "c": "ECAM MEMO",
+          "r": "LDG NO BLUE",
+          "n": "LDG GEAR DN · SIGNS ON · CABIN READY · SPLRS ARM · FLAPS SET"
+        }
+      ]
+    },
+    {
+      "title": "AFTER LANDING",
+      "items": [
+        {
+          "c": "FLAPS",
+          "r": "RETRACTED"
+        },
+        {
+          "c": "SPOILERS",
+          "r": "DISARMED"
+        },
+        {
+          "c": "APU",
+          "r": "START"
+        },
+        {
+          "c": "RADAR",
+          "r": "OFF"
+        },
+        {
+          "c": "PRED W/S",
+          "r": "OFF"
+        }
+      ]
+    },
+    {
+      "title": "PARKING",
+      "items": [
+        {
+          "c": "APU BLEED",
+          "r": "ON"
+        },
+        {
+          "c": "ENGINES",
+          "r": "OFF"
+        },
+        {
+          "c": "SEAT BELTS",
+          "r": "OFF"
+        },
+        {
+          "c": "EXT LT",
+          "r": "___"
+        },
+        {
+          "c": "FUEL PUMPS",
+          "r": "OFF"
+        },
+        {
+          "c": "PARK BRK & CHOCKS",
+          "r": "___"
+        }
+      ]
+    },
+    {
+      "title": "SECURING THE AIRCRAFT",
+      "items": [
+        {
+          "c": "OXYGEN",
+          "r": "OFF"
+        },
+        {
+          "c": "EMER EXIT LT",
+          "r": "OFF"
+        },
+        {
+          "c": "EFBs",
+          "r": "OFF"
+        },
+        {
+          "c": "BATTERIES",
+          "r": "OFF"
+        }
+      ]
+    }
+  ]
+}

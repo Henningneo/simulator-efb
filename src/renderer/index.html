@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self' app:; img-src 'self' app: data: https:; style-src 'self' app: 'unsafe-inline'; script-src 'self' app:; frame-src 'self' about: data:; connect-src 'self' app:">
+  <title>SimEFB</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" id="theme-css" href="">
+  <link rel="stylesheet" id="theme-user-css" href="">
+</head>
+<body>
+  <div class="app-bg" id="app-bg"></div>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand" id="brand">
+        <img id="brand-logo" alt="" hidden>
+        <div class="brand-text">
+          <span class="brand-title" id="brand-title">SimEFB</span>
+          <span class="brand-sub" id="brand-sub">Electronic Flight Bag</span>
+        </div>
+      </div>
+      <div class="flightinfo" id="flightinfo">Kein OFP geladen</div>
+      <div class="clocks">
+        <div class="clock"><span class="clock-label">UTC</span><span class="clock-val" id="clock-utc">--:--:--</span></div>
+        <div class="clock"><span class="clock-label">LT</span><span class="clock-val small" id="clock-lt">--:--</span></div>
+      </div>
+      <div class="topbar-actions">
+        <select id="theme-select" title="Theme wechseln"></select>
+        <button class="icon-btn" id="btn-pin" title="Immer im Vordergrund"></button>
+      </div>
+    </header>
+    <nav class="sidenav" id="sidenav"></nav>
+    <main class="content" id="content"></main>
+  </div>
+  <div class="toast" id="toast" hidden></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
