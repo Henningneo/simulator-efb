@@ -15,5 +15,6 @@ contextBridge.exposeInMainWorld('efb', {
   simbriefLatest: args => ipcRenderer.invoke('simbrief:latest', args),
   weather: (ids, opts) => ipcRenderer.invoke('weather:get', ids, opts),
   vatsimLookup: args => ipcRenderer.invoke('vatsim:lookup', args),
-  appInfo: () => ipcRenderer.invoke('app:info')
+  appInfo: () => ipcRenderer.invoke('app:info'),
+  setZoom: z => ipcRenderer.invoke('app:setZoom', z)
 });

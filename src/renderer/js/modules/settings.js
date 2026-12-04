@@ -153,7 +153,7 @@ export default {
       });
       val('zoom').addEventListener('change', async e => {
         const z = Number(e.target.value);
-        document.body.style.zoom = z;
+        await ctx.api.setZoom(z);
         await ctx.saveSettings({ zoom: z });
       });
       val('ontop').addEventListener('change', async e => {

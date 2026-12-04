@@ -258,7 +258,7 @@ async function init() {
   rebuildNav();
   navigate(ctx.settings.lastPage || 'dashboard');
 
-  if (ctx.settings.zoom && ctx.settings.zoom !== 1) document.body.style.zoom = ctx.settings.zoom;
+  api.setZoom(ctx.settings.zoom || 1);
 }
 
 init().catch(e => {

@@ -163,6 +163,13 @@ function registerIpc() {
     return true;
   });
 
+  // Skalierung über die Zoomstufe des Fensters (nicht CSS-zoom, das verfälscht 100vh und eingebettete Seiten)
+  ipcMain.handle('app:setZoom', (e, z) => {
+    const f = Math.min(2, Math.max(0.5, Number(z) || 1));
+    e.sender.setZoomFactor(f);
+    return f;
+  });
+
   ipcMain.handle('simbrief:latest', (_e, args) => services.simbriefLatest(args || {}));
   ipcMain.handle('weather:get', (_e, ids, opts) => {
     const w = settings.load().weather || {};
