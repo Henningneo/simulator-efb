@@ -1,9 +1,10 @@
 // Rechner: Performance (Start/Landung, A320-Familie) und Umrechnungen
 
-import { esc } from '../util.js';
+import { esc, asArray as asArr } from '../util.js';
+import { icon } from '../icons.js';
 import { ofpSummary } from './ofp-util.js';
 import { parseMetar } from './metar.js';
-import { aircraftById } from './perf-data.js';
+import { aircraftById, AIRCRAFT } from './perf-data.js';
 import { calcTakeoff, calcLanding, RWY_CONDITIONS, AUTOBRAKE } from './perf-calc.js';
 import { tlrHtml, tlrRunway, sbCompareHtml } from './tlr.js';
 
@@ -193,34 +194,6 @@ const CALCS = [
 const LS_PERF = 'efb.perf.inputs';
 const num0 = (v, d = 0) => (isFinite(v) ? Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }) : '–');
 
-const TO_FIELDS = [
-  ['tow', 'TOW (kg)', 'number'],
-  ['rwy', 'Piste (z. B. 26R)', 'text'],
-  ['rwyHdg', 'Pistenkurs (°)', 'number'],
-  ['tora', 'TORA (m)', 'number'],
-  ['toda', 'TODA (m, leer = TORA)', 'number'],
-  ['asda', 'ASDA (m, leer = TORA)', 'number'],
-  ['elev', 'Platzhöhe (ft)', 'number'],
-  ['slope', 'Neigung (%; + bergauf)', 'number'],
-  ['oat', 'OAT (°C)', 'number'],
-  ['qnh', 'QNH (hPa)', 'number'],
-  ['wdir', 'Windrichtung (°)', 'number'],
-  ['wspd', 'Wind (kt)', 'number']
-];
-const LDG_FIELDS = [
-  ['lw', 'Landegewicht (kg)', 'number'],
-  ['rwy', 'Piste (z. B. 27L)', 'text'],
-  ['rwyHdg', 'Pistenkurs (°)', 'number'],
-  ['lda', 'LDA (m)', 'number'],
-  ['elev', 'Platzhöhe (ft)', 'number'],
-  ['slope', 'Neigung (%; + bergauf)', 'number'],
-  ['oat', 'OAT (°C)', 'number'],
-  ['qnh', 'QNH (hPa)', 'number'],
-  ['wdir', 'Windrichtung (°)', 'number'],
-  ['wspd', 'Wind (kt)', 'number'],
-  ['vapp', 'VAPP (kt, leer = automatisch)', 'number']
-];
-
 const DEFAULTS = {
   to: { tow: '', rwy: '', rwyHdg: '', tora: '', toda: '', asda: '', elev: 0, slope: 0, oat: 15, qnh: 1013, wdir: '', wspd: 0, conf: 'auto', thrust: 'flex', rwyCond: 'dry', packs: true, antiIce: 'off' },
   ldg: { lw: '', rwy: '', rwyHdg: '', lda: '', elev: 0, slope: 0, oat: 15, qnh: 1013, wdir: '', wspd: 0, vapp: '', conf: 'FULL', autobrake: 'MED', rwyCond: 'dry', reverse: true, autoland: false }
@@ -320,7 +293,7 @@ export default {
           <h1>Rechner</h1>
           <div class="seg">
             <button class="seg-btn ${mode === 'fenix' ? 'active' : ''}" data-mode="fenix">Fenix-Performance</button>
-            <button class="seg-btn ${mode === 'perf' ? 'active' : ''}" data-mode="perf">Eigene Rechnung</button>
+            <button class="seg-btn ${mode === 'perf' ? 'active' : ''}" data-mode="perf">Performance-Rechner</button>
             <button class="seg-btn ${mode === 'sb' ? 'active' : ''}" data-mode="sb">SimBrief-TLR (OFP)</button>
             <button class="seg-btn ${mode === 'conv' ? 'active' : ''}" data-mode="conv">Umrechnung</button>
           </div>
@@ -459,44 +432,88 @@ export default {
     };
 
     // ----- Performance -----
+    // Eingabemaske nach dem Aufbau von SimBrief „Takeoff/Landing Performance“; gerechnet wird erst mit „Calculate“
     const renderPerf = body => {
-      const ac = acType();
       const isTo = perfTab === 'to';
       const v = isTo ? inputs.to : inputs.ldg;
-      const fields = isTo ? TO_FIELDS : LDG_FIELDS;
+      const s0 = ofpSummary(ctx.ofp);
+      if (!v.acType) v.acType = acType().id;
+      const ac = aircraftById(v.acType);
+      v.lenUnit = v.lenUnit || 'ft';
+      v.wtUnit = v.wtUnit || 'kg';
+      v.presUnit = v.presUnit || 'inhg';
+      v.windRef = v.windRef || 'true';
+      // Bahnen aus der SimBrief-Startbahnanalyse des OFP, falls der Flughafen passt
+      const tlrPart = s0 && s0.tlr && (isTo ? s0.tlr.takeoff : s0.tlr.landing);
+      const tlrRwys = tlrPart && tlrPart.conditions && String(tlrPart.conditions.airport_icao || '').toUpperCase() === String(v.apt || '').toUpperCase()
+        ? asArr(tlrPart.runway) : [];
+      const tlrUnit = tlrRwys.length && Math.max(...tlrRwys.map(r => Number(r.length_tora || r.length) || 0)) > 5200 ? 'ft' : 'm';
+      const lenKey = isTo ? 'tora' : 'lda';
+      // Bahn gewählt: Länge, Kurs, Höhe und Neigung aus der Startbahnanalyse
+      const applyRwy = () => {
+        const r = tlrRwys.find(x => String(x.identifier).toUpperCase() === String(v.rwy).toUpperCase());
+        if (!r) return;
+        const toUnit = x => (x == null || x === '' ? '' : Math.round(tlrUnit === v.lenUnit ? Number(x) : tlrUnit === 'ft' ? Number(x) * 0.3048 : Number(x) / 0.3048));
+        v[lenKey] = toUnit(isTo ? (r.length_tora || r.length) : (r.length_lda || r.length));
+        if (isTo) { v.toda = r.length_toda ? toUnit(r.length_toda) : ''; v.asda = r.length_asda ? toUnit(r.length_asda) : ''; }
+        if (r.magnetic_course !== undefined) v.rwyHdg = Number(r.magnetic_course);
+        if (r.true_course !== undefined) v.rwyHdgTrue = Number(r.true_course);
+        if (r.elevation !== undefined) v.elev = Number(r.elevation);
+        if (r.gradient !== undefined) v.slope = Number(r.gradient);
+      };
+
+      if (v.pendingRwy) { delete v.pendingRwy; applyRwy(); saveInputs(); }
+      const sel2 = (k, opts, val) => sel(k, opts, val);
+      const field = (label, inner, cls = '') => `<label class="sbf ${cls}"><span>${label}</span>${inner}</label>`;
+      const inp = (k, ph = '', type = 'text', extra = '') => `<input class="input" data-k="${k}" type="${type}" ${type === 'number' ? 'step="any"' : ''} value="${esc(v[k] ?? '')}" placeholder="${esc(ph)}" ${extra}>`;
+
       body.innerHTML = `
-        <div class="row perf-tools" style="margin-bottom:14px;align-items:center">
+        <div class="row perf-tools" style="margin-bottom:12px;align-items:center">
           <div class="seg">
             <button class="seg-btn ${isTo ? 'active' : ''}" data-tab="to">Takeoff</button>
             <button class="seg-btn ${!isTo ? 'active' : ''}" data-tab="ldg">Landing</button>
           </div>
-          <span class="badge neutral" title="In den Einstellungen änderbar">${esc(ac.name)}</span>
-          <span class="hint">MTOW ${num0(ac.mtow)} kg · MLW ${num0(ac.mlw)} kg</span>
           <span class="grow"></span>
-          <button class="btn secondary small" data-a="from-ofp">Aus OFP</button>
-          <button class="btn secondary small" data-a="from-wx">Wetter aus METAR</button>
-          <button class="btn secondary small" data-a="sb-calc" title="SimBrief Dispatch › Performance &amp; Tools">In SimBrief rechnen</button>
+          <button class="btn secondary small" data-a="from-ofp">Aus OFP übernehmen</button>
         </div>
-        <div class="perf-layout">
-          <div class="card accent perf-inputs">
-            <div class="perf-grid">
-              ${fields.map(([k, label, type]) => `<label class="field">${esc(label)}<input type="${type}" ${type === 'number' ? 'step="any"' : ''} data-k="${k}" value="${esc(v[k])}" ${k === 'rwy' ? 'style="text-transform:uppercase"' : ''}></label>`).join('')}
-              <label class="field">Bahnzustand${sel('rwyCond', RWY_CONDITIONS.map(r => [r.id, r.name]), v.rwyCond)}</label>
-              ${isTo ? `
-                <label class="field">Klappen${sel('conf', [['auto', 'Optimal (automatisch)'], ['1+F', 'CONF 1+F'], ['2', 'CONF 2'], ['3', 'CONF 3']], v.conf)}</label>
-                <label class="field">Schub${sel('thrust', [['flex', 'FLEX (reduziert)'], ['toga', 'TOGA']], v.thrust)}</label>
-                <label class="field">Packs${sel('packs', [['true', 'ON'], ['false', 'OFF']], v.packs)}</label>
-                <label class="field">Anti-Ice${sel('antiIce', [['off', 'OFF'], ['eng', 'ENG'], ['engwing', 'ENG + WING']], v.antiIce)}</label>`
-              : `
-                <label class="field">Klappen${sel('conf', [['FULL', 'CONF FULL'], ['3', 'CONF 3']], v.conf)}</label>
-                <label class="field">Autobrake${sel('autobrake', AUTOBRAKE.map(a => [a.id, a.name]), v.autobrake)}</label>
-                <label class="field">Umkehrschub${sel('reverse', [['true', 'Ja (MAX REV)'], ['false', 'Nein']], v.reverse)}</label>
-                <label class="field">Autoland${sel('autoland', [['false', 'Nein'], ['true', 'Ja']], v.autoland)}</label>`}
-            </div>
+        <div class="card sbmask">
+          <div class="sbmask-head"><b>${isTo ? 'Takeoff Performance' : 'Landing Performance'}</b><span class="muted"> · ${isTo ? 'Startgeschwindigkeiten und Schub berechnen' : 'Landegeschwindigkeit und Landestrecke berechnen'}</span></div>
+          <div class="sbrow c2">
+            ${field('Aircraft Type', sel2('acType', AIRCRAFT.map(a => [a.id, a.name]), v.acType))}
+            ${field('Max. Gewichte', `<div class="sbinfo">MTOW ${num0(ac.mtow)} kg · MLW ${num0(ac.mlw)} kg</div>`)}
           </div>
-          <div data-r="result" class="perf-result"></div>
+          <div class="sbrow c6">
+            ${field('Airport', inp('apt', 'ZZZZ', 'text', 'maxlength="4" style="text-transform:uppercase"'))}
+            ${field('Runway', inp('rwy', 'N/A', 'text', 'list="sb-rwys" style="text-transform:uppercase"') + `<datalist id="sb-rwys">${tlrRwys.map(r => `<option value="${esc(r.identifier)}">`).join('')}</datalist>`)}
+            ${field(isTo ? 'TORA Length' : 'LDA Length', inp(lenKey, 'N/A', 'number'))}
+            ${field('Lengths', sel2('lenUnit', [['ft', 'Feet'], ['m', 'Meters']], v.lenUnit))}
+            ${field('Weights', sel2('wtUnit', [['kg', 'Kilograms'], ['lb', 'Pounds']], v.wtUnit))}
+            ${field('Elevation (ft)', inp('elev', '0', 'number'))}
+          </div>
+          <div class="sbsep"></div>
+          <div class="sbrow c5">
+            ${field(isTo ? 'Takeoff Weight' : 'Landing Weight', inp(isTo ? 'tow' : 'lw', 'Required', 'number'), 'req')}
+            ${field('Flap Setting', isTo ? sel2('conf', [['auto', 'Optimum'], ['1+F', 'CONF 1+F'], ['2', 'CONF 2'], ['3', 'CONF 3']], v.conf) : sel2('conf', [['FULL', 'CONF FULL'], ['3', 'CONF 3']], v.conf))}
+            ${isTo ? field('Thrust Setting', sel2('thrust', [['flex', 'FLEX'], ['toga', 'TOGA']], v.thrust)) : field('Autobrake', sel2('autobrake', AUTOBRAKE.map(x => [x.id, x.id === 'MAX' ? 'MAX MAN' : x.name]), v.autobrake))}
+            ${isTo ? field('Bleed Setting', sel2('bleed', [['auto', 'Auto'], ['on', 'Packs ON'], ['off', 'Packs OFF']], v.bleed || 'auto')) : field('Reverser', sel2('reverse', [['true', 'MAX REV'], ['false', 'Keine']], v.reverse))}
+            ${field('Anti-ice Setting', sel2('antiIce', [['auto', 'Auto'], ['off', 'Off'], ['eng', 'Engine'], ['engwing', 'Engine + Wing']], v.antiIce || 'auto'))}
+          </div>
+          <div class="sbrow c5">
+            ${field(`Wind ${sel2('windRef', [['true', 'True'], ['mag', 'Mag']], v.windRef).replace('class="input"', 'class="input mini"')}`, inp('wind', '000/00', 'text'))}
+            ${field('Temperature (°C)', inp('oat', '15', 'number'))}
+            ${field(`Pressure ${sel2('presUnit', [['inhg', 'inHg'], ['hpa', 'hPa']], v.presUnit).replace('class="input"', 'class="input mini"')}`, inp('pres', v.presUnit === 'hpa' ? '1013' : '29.92', 'number'))}
+            ${field('Surface Condition', sel2('rwyCond', RWY_CONDITIONS.map(r => [r.id, r.name]), v.rwyCond))}
+            <button class="btn secondary sb-wx" data-a="from-wx">${icon('settings')} Populate Weather</button>
+          </div>
+          <div class="sbsep"></div>
+          <div class="sbrow c3">
+            ${isTo ? field('Flex/Assumed Temperature', sel2('flexEnabled', [['true', 'Enabled'], ['false', 'Disabled']], v.flexEnabled ?? 'true')) : field('Autoland', sel2('autoland', [['false', 'Nein'], ['true', 'Ja']], v.autoland))}
+            ${isTo ? '<div></div>' : field('VAPP (kt, leer = automatisch)', inp('vapp', 'Auto', 'number'))}
+            <button class="btn sb-calc" data-a="calc">Calculate ${icon('plane')}</button>
+          </div>
         </div>
-        <p class="hint perf-disclaimer">SimBrief bietet für seine Performance-Berechnung keine Schnittstelle an; die Werte hier rechnet SimEFB selbst. Liegt im OFP eine SimBrief-Startbahnanalyse für dieselbe Piste vor, stehen deren Werte oben zum Vergleich. Näherung für die Flugsimulation: eigenes physikalisches Modell nach den Definitionen von CS-25 (V-Speeds, TOD/ASD) und TALPA/EASA (Landestrecke). Die echten Airbus-Leistungsdaten sind nicht öffentlich; Werte können deutlich von Flugzeug-EFBs (z. B. Fenix, FlyByWire) abweichen. Nicht enthalten: Steigflug-/Hindernisgrenzen, Bremsenergie, MEL. Nicht für den realen Flugbetrieb.</p>`;
+        <div data-r="result" class="perf-result"></div>
+        <p class="hint perf-disclaimer">SimBrief bietet für diese Rechnung keine Schnittstelle an. Die Maske folgt dem Aufbau von SimBrief, gerechnet wird mit dem eigenen Näherungsmodell von SimEFB (CS-25-Definitionen für V-Speeds und Startstrecken, TALPA/EASA für die Landestrecke). Liegt im OFP eine SimBrief-Startbahnanalyse für dieselbe Piste vor, stehen deren Werte zum Vergleich über dem Ergebnis. Nur für die Flugsimulation.</p>`;
 
       body.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
         perfTab = b.dataset.tab;
@@ -505,110 +522,107 @@ export default {
       }));
 
       const read = () => {
-        body.querySelectorAll('[data-k]').forEach(el => {
+        body.querySelectorAll('.sbmask [data-k]').forEach(el => {
           let val = el.value;
-          if (el.tagName === 'SELECT' && (val === 'true' || val === 'false')) val = val === 'true';
-          if (el.dataset.k === 'rwy') val = val.toUpperCase();
+          if (el.tagName === 'SELECT' && (val === 'true' || val === 'false') && el.dataset.k !== 'flexEnabled') val = val === 'true';
+          if (el.dataset.k === 'rwy' || el.dataset.k === 'apt') val = val.toUpperCase().trim();
           v[el.dataset.k] = val;
         });
-        // Pistenkurs aus der Pistenbezeichnung, wenn leer
-        if (v.rwy && (v.rwyHdg === '' || v.rwyHdg == null)) {
-          v.rwyHdg = hdgFromRwy(v.rwy);
-          const h = body.querySelector('[data-k=rwyHdg]');
-          if (h) h.value = v.rwyHdg;
-        }
         saveInputs();
       };
+      const out = body.querySelector('[data-r=result]');
+      const markStale = () => { if (out.firstElementChild) out.classList.add('stale'); };
 
-      const compute = () => {
+      body.querySelector('.sbmask').addEventListener('change', e => {
+        const k = e.target.dataset.k;
+        const prevLen = v.lenUnit, prevWt = v.wtUnit, prevPres = v.presUnit;
         read();
-        const n = k => (v[k] === '' || v[k] == null ? NaN : Number(String(v[k]).replace(',', '.')));
-        const out = body.querySelector('[data-r=result]');
-        const need = isTo ? ['tow', 'tora', 'rwyHdg'] : ['lw', 'lda', 'rwyHdg'];
-        const missing = need.filter(k => !isFinite(n(k)));
-        if (missing.length) {
-          out.innerHTML = `<div class="card empty">Bitte ${isTo ? 'TOW, TORA' : 'Landegewicht, LDA'} und Piste bzw. Pistenkurs eingeben.</div>`;
-          return;
-        }
+        // Einheitenwechsel rechnet vorhandene Werte um
+        if (k === 'lenUnit' && prevLen !== v.lenUnit) for (const key of [lenKey, 'toda', 'asda']) if (v[key] !== '' && v[key] != null) v[key] = Math.round(v.lenUnit === 'm' ? v[key] * 0.3048 : v[key] / 0.3048);
+        if (k === 'wtUnit' && prevWt !== v.wtUnit) { const key = isTo ? 'tow' : 'lw'; if (v[key] !== '') v[key] = Math.round(v.wtUnit === 'lb' ? v[key] / 0.453592 : v[key] * 0.453592); }
+        if (k === 'presUnit' && prevPres !== v.presUnit && v.pres !== '') v.pres = v.presUnit === 'hpa' ? Math.round(v.pres * 33.8639) : (v.pres / 33.8639).toFixed(2);
+        if (k === 'acType') { saveInputs(); return renderPerf(body); }
+        if (k === 'rwy') { v.rwyHdg = ''; applyRwy(); }
+        if (k === 'apt' || ['lenUnit', 'wtUnit', 'presUnit', 'rwy'].includes(k)) { saveInputs(); renderPerf(body); return; }
+        markStale();
+      });
+      body.querySelector('.sbmask').addEventListener('input', markStale);
+
+      body.querySelector('[data-a=calc]').addEventListener('click', () => {
+        read();
+        const num = x => (x === '' || x == null ? NaN : Number(String(x).replace(',', '.')));
+        const m = x => (isFinite(num(x)) ? (v.lenUnit === 'ft' ? num(x) * 0.3048 : num(x)) : NaN);
+        const kg = x => (isFinite(num(x)) ? (v.wtUnit === 'lb' ? num(x) * 0.453592 : num(x)) : NaN);
+        const wm = String(v.wind || '').match(/^\s*(\d{1,3})\s*\/\s*(\d{1,3})/);
+        const hdg = isFinite(num(v.rwyHdg)) ? num(v.rwyHdg) : hdgFromRwy(v.rwy);
+        // Wind „True“: auf den rechtweisenden Pistenkurs beziehen, wenn bekannt
+        const rwyHdg = v.windRef === 'true' && isFinite(num(v.rwyHdgTrue)) ? num(v.rwyHdgTrue) : hdg;
+        const pres = num(v.pres);
+        const qnh = !isFinite(pres) ? 1013.25 : v.presUnit === 'inhg' ? pres * 33.8639 : pres;
+        const missing = [];
+        if (!v.rwy && !isFinite(num(v.rwyHdg))) missing.push('Runway');
+        if (!isFinite(m(v[lenKey]))) missing.push(isTo ? 'TORA' : 'LDA');
+        if (!isFinite(kg(isTo ? v.tow : v.lw))) missing.push(isTo ? 'Takeoff Weight' : 'Landing Weight');
+        out.classList.remove('stale');
+        if (missing.length) { out.innerHTML = `<div class="card empty">Bitte ausfüllen: ${missing.join(', ')}.</div>`; return; }
+        const antiIce = v.antiIce === 'auto' ? ((isFinite(num(v.oat)) ? num(v.oat) : 15) <= 10 && /RA|SN|DZ|FG|BR/.test(v.wxText || '') ? 'eng' : 'off') : v.antiIce;
         const common = {
-          aircraft: ac.id, rwyCond: v.rwyCond, elev: n('elev') || 0, qnh: n('qnh') || 1013.25, oat: isFinite(n('oat')) ? n('oat') : 15,
-          rwyHdg: n('rwyHdg'), wdir: n('wdir') || 0, wspd: n('wspd') || 0, slope: n('slope') || 0
+          aircraft: ac.id, rwyCond: v.rwyCond, elev: num(v.elev) || 0, qnh, oat: isFinite(num(v.oat)) ? num(v.oat) : 15,
+          rwyHdg: Number(rwyHdg) || 0, wdir: wm ? Number(wm[1]) : 0, wspd: wm ? Number(wm[2]) : 0, slope: num(v.slope) || 0
         };
         try {
-          out.innerHTML = isTo ? toResultHtml({ ...common, tow: n('tow'), tora: n('tora'), toda: n('toda') || 0, asda: n('asda') || 0, conf: v.conf, thrust: v.thrust, packs: v.packs !== false, antiIce: v.antiIce })
-            : ldgResultHtml({ ...common, lw: n('lw'), lda: n('lda'), conf: v.conf, autobrake: v.autobrake, reverse: v.reverse !== false, autoland: v.autoland === true, vapp: n('vapp') || 0 });
+          out.innerHTML = isTo
+            ? toResultHtml({ ...common, tow: kg(v.tow), tora: m(v.tora), toda: m(v.toda) || 0, asda: m(v.asda) || 0, conf: v.conf,
+              thrust: v.flexEnabled === 'false' ? 'toga' : v.thrust, packs: v.bleed !== 'off', antiIce })
+            : ldgResultHtml({ ...common, lw: kg(v.lw), lda: m(v.lda), conf: v.conf, autobrake: v.autobrake, reverse: v.reverse !== false, autoland: v.autoland === true, vapp: num(v.vapp) || 0 });
           out.innerHTML = sbCompareHtml(ofpSummary(ctx.ofp), isTo, v.rwy) + out.innerHTML;
         } catch (e) {
           out.innerHTML = `<div class="card"><p class="error">Berechnung fehlgeschlagen: ${esc(e.message)}</p></div>`;
         }
-      };
-
-      body.querySelector('.perf-inputs').addEventListener('change', compute);
-      body.querySelector('.perf-inputs').addEventListener('input', e => e.target.tagName === 'INPUT' && e.target.dataset.k !== 'rwy' && compute());
+      });
 
       body.querySelector('[data-a=from-ofp]').addEventListener('click', () => {
         const s = ofpSummary(ctx.ofp);
         if (!s) return ctx.toast('Kein OFP geladen.', true);
         const apt = isTo ? s.origin : s.destination;
-        if (isTo) v.tow = Math.round(Number(s.weights.est_tow) * (s.unit === 'lb' ? 0.453592 : 1)) || v.tow;
-        else v.lw = Math.round(Number(s.weights.est_ldw) * (s.unit === 'lb' ? 0.453592 : 1)) || v.lw;
-        if (apt.plan_rwy) {
-          v.rwy = apt.plan_rwy;
-          v.rwyHdg = hdgFromRwy(apt.plan_rwy);
-        }
-        if (apt.elevation !== undefined) v.elev = Number(apt.elevation);
-        // Piste der SimBrief-Startbahnanalyse hat Vorrang (dieselbe Bahn wie im OFP geplant)
+        const w = Number(isTo ? s.weights.est_tow : s.weights.est_ldw);
+        const wKg = s.unit === 'lb' ? w * 0.453592 : w;
+        if (w) v[isTo ? 'tow' : 'lw'] = Math.round(v.wtUnit === 'lb' ? wKg / 0.453592 : wKg);
+        v.apt = apt.icao_code || v.apt;
         const part = s.tlr && (isTo ? s.tlr.takeoff : s.tlr.landing);
-        if (part && part.conditions && part.conditions.planned_runway && part.conditions.airport_icao === apt.icao_code) v.rwy = String(part.conditions.planned_runway);
-        const tr = tlrRunway(s, isTo, v.rwy);
-        let msg = `Übernommen: Gewicht, Piste und Platzhöhe ${apt.icao_code || ''}.`;
-        if (tr) {
-          const m = x => (x === null ? '' : Math.round(tr.unit === 'ft' ? x * 0.3048 : x));
-          if (isTo) {
-            v.tora = m(tr.num(tr.r.length_tora) ?? tr.num(tr.r.length));
-            v.toda = m(tr.num(tr.r.length_toda));
-            v.asda = m(tr.num(tr.r.length_asda));
-          } else v.lda = m(tr.num(tr.r.length_lda) ?? tr.num(tr.r.length));
-          if (tr.num(tr.r.magnetic_course) !== null) v.rwyHdg = tr.num(tr.r.magnetic_course);
-          if (tr.num(tr.r.elevation) !== null) v.elev = tr.num(tr.r.elevation);
-          if (tr.num(tr.r.gradient) !== null) v.slope = tr.num(tr.r.gradient);
-          const c = tr.cond;
-          if (tr.num(c.temperature) !== null) v.oat = tr.num(c.temperature);
-          if (tr.num(c.altimeter) !== null) v.qnh = tr.num(c.altimeter) < 40 ? Math.round(tr.num(c.altimeter) * 33.8639) : tr.num(c.altimeter);
-          if (tr.num(c.wind_speed) !== null) { v.wdir = tr.num(c.wind_direction) ?? ''; v.wspd = tr.num(c.wind_speed); }
-          msg += ' Pistendaten und Wetter aus der SimBrief-Startbahnanalyse.';
-        } else msg += ' Pistenlänge bitte aus der Karte eintragen (im OFP ist keine Startbahnanalyse).';
+        v.rwy = (part && part.conditions && part.conditions.airport_icao === apt.icao_code && part.conditions.planned_runway) || apt.plan_rwy || v.rwy;
+        if (apt.elevation !== undefined) v.elev = Number(apt.elevation);
+        v.rwyHdg = '';
+        v.rwyHdgTrue = '';
+        v.pendingRwy = true;
         saveInputs();
         renderPerf(body);
-        ctx.toast(msg);
+        ctx.toast((part && part.conditions && part.conditions.airport_icao === apt.icao_code) ? 'Übernommen: Gewicht, Flughafen, Piste und Pistendaten.' : 'Übernommen: Gewicht, Flughafen und Piste. Pistenlänge bitte eintragen.');
       });
 
-      body.querySelector('[data-a=sb-calc]').addEventListener('click', () => ctx.navigate('panel:simbrief'));
-
       body.querySelector('[data-a=from-wx]').addEventListener('click', async () => {
-        const s = ofpSummary(ctx.ofp);
-        const icao = s ? (isTo ? s.origin.icao_code : s.destination.icao_code) : '';
-        if (!icao) return ctx.toast('Kein OFP geladen, daher kein Flughafen bekannt.', true);
+        read();
+        const icao = String(v.apt || '').toUpperCase();
+        if (!/^[A-Z0-9]{4}$/.test(icao)) return ctx.toast('Erst den Flughafen (ICAO) eintragen.', true);
         try {
           const res = await ctx.api.weather(icao, { taf: false });
-          const m = res.stations[icao] && res.stations[icao].metar[0];
-          if (!m) return ctx.toast(`Kein METAR für ${icao}.`, true);
-          const p = parseMetar(m);
+          const mt = res.stations[icao] && res.stations[icao].metar[0];
+          if (!mt) return ctx.toast(`Kein METAR für ${icao}.`, true);
+          const p = parseMetar(mt);
           if (p.temp != null) v.oat = p.temp;
-          if (p.qnh) v.qnh = p.qnh;
-          if (p.wind) {
-            v.wdir = p.wind.dir ?? '';
-            v.wspd = p.wind.speed;
-          }
+          if (p.qnh) v.pres = v.presUnit === 'hpa' ? Math.round(p.qnh) : (p.qnh / 33.8639).toFixed(2);
+          if (p.wind) v.wind = `${String(p.wind.dir ?? 0).padStart(3, '0')}/${String(p.wind.speed).padStart(2, '0')}`;
+          // METAR-Wind ist rechtweisend
+          v.windRef = 'true';
+          v.wxText = mt;
+          if (/\b(RA|SHRA|DZ|TSRA)\b/.test(mt) && v.rwyCond === 'dry') v.rwyCond = 'wet';
           saveInputs();
           renderPerf(body);
-          ctx.toast(`Wetter übernommen: ${m}`);
+          ctx.toast(`Wetter übernommen: ${mt}`);
         } catch (e) {
           ctx.toast(e.message, true);
         }
       });
-
-      compute();
     };
 
     const toResultHtml = inp => {

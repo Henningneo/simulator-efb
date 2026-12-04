@@ -560,3 +560,26 @@ svg.tlr-bar .mk.tod { stroke: #f2c200; } svg.tlr-bar .t.tod { fill: #f2c200; }
 .cl-side-item.alt.active { background: #f2c200; color: #1a1a1a; }
 .cl-side-item.alt.active .cl-side-dot, .cl-side-item.alt.active .cl-side-cnt { color: #1a1a1a; border-color: #1a1a1a; }
 .cl-main .cl-card { margin-top: 0; }
+
+/* Performance-Maske (Aufbau wie SimBrief) */
+.sbmask { padding: 0; overflow: hidden; }
+.sbmask-head { padding: 12px 18px; border-bottom: 1px solid var(--border); background: var(--surface-2); font-size: 15px; }
+.sbrow { display: grid; gap: 14px; padding: 14px 18px 4px; align-items: end; }
+.sbrow.c2 { grid-template-columns: 1fr 1fr; }
+.sbrow.c3 { grid-template-columns: 1fr 1fr 1.2fr; padding-bottom: 16px; }
+.sbrow.c5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.sbrow.c6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.sbsep { height: 1px; background: var(--border); margin: 12px 18px 0; }
+.sbf { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--text-muted); text-align: center; min-width: 0; }
+.sbf > span { display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+.sbf .input, .sbf input, .sbf select { width: 100%; text-align: center; text-align-last: center; font-family: var(--font-mono); font-size: 15px; padding: 8px 10px;
+  background: var(--input-bg, rgba(0,0,0,.25)); color: var(--surface-text); border: 1px solid var(--border); border-radius: var(--radius-sm); box-sizing: border-box; }
+.sbf .input.mini { width: auto; font-size: 12px; padding: 2px 6px; }
+.sbf.req input:placeholder-shown { border-color: rgba(229, 83, 75, .7); background: rgba(229, 83, 75, .12); }
+.sbinfo { padding: 9px 10px; font-family: var(--font-mono); font-size: 14px; color: var(--surface-text); border: 1px dashed var(--border); border-radius: var(--radius-sm); }
+.sb-wx { height: 54px; align-self: end; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.sb-calc { height: 54px; font-size: 18px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.sb-calc svg { width: 20px; height: 20px; transform: rotate(45deg); }
+.perf-result { margin-top: 16px; }
+.perf-result.stale { opacity: .45; }
+.perf-result.stale::before { content: "Eingaben geändert – Calculate drücken"; display: block; color: var(--warn, #f2c200); font-size: 13px; margin-bottom: 6px; opacity: 1; }
