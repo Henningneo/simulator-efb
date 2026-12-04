@@ -55,9 +55,19 @@ export default {
         </div>
         ${l.error ? `<div class="card"><p class="error">${esc(l.error)}</p></div>` : ''}
         ${l.disclaimer ? `<p class="hint">${esc(l.disclaimer)}</p>` : ''}
-        <div class="cl-tabs">
-          ${l.sections.map((s, i) => `<button class="cl-tab ${s.style === 'alt' ? 'alt' : ''} ${i === sectionIdx ? 'active' : ''} ${sectionDone(l, i) ? 'done' : ''}" data-sec="${i}">${esc(s.title)}</button>`).join('')}
-        </div>
+        <div class="cl-layout">
+        <nav class="cl-side">
+          ${l.sections.map((s, i) => {
+            const done = sectionDone(l, i);
+            const cnt = sState(l, i).filter(Boolean).length;
+            const head = s.style === 'alt' && (i === 0 || l.sections[i - 1].style !== 'alt') ? '<div class="cl-side-head">Sonderverfahren</div>' : '';
+            return `${head}<button class="cl-side-item ${s.style === 'alt' ? 'alt' : ''} ${i === sectionIdx ? 'active' : ''} ${done ? 'done' : ''}" data-sec="${i}">
+              <span class="cl-side-dot">${done ? '&#10003;' : s.style === 'alt' ? '!' : i + 1}</span>
+              <span class="cl-side-title">${esc(s.title.replace(/^<<\s*|\s*>>$/g, ''))}</span>
+              <span class="cl-side-cnt">${cnt}/${s.items.length}</span></button>`;
+          }).join('')}
+        </nav>
+        <div class="cl-main">
         ${sec ? `<div class="card accent cl-card ${sec.style === 'alt' ? 'alt' : ''}">
           <h2 class="cl-title">${esc(sec.title)}</h2>
           ${sec.items.map((it, k) => `
@@ -72,7 +82,8 @@ export default {
             </div>` : ''}
           ${Array.isArray(sec.notes) && sec.notes.length ? `<ol class="cl-notes">${sec.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ol>` : ''}
         </div>
-        <p class="hint">Tipp: Leertaste hakt den nächsten Punkt ab, Rücktaste nimmt den letzten zurück.</p>` : ''}`;
+        <p class="hint">Tipp: Leertaste hakt den nächsten Punkt ab, Rücktaste nimmt den letzten zurück.</p>` : ''}
+        </div></div>`;
 
       const sel = page.querySelector('[data-r=list]');
       sel.value = l.id;
