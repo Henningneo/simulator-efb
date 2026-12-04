@@ -6,12 +6,13 @@ Eigenständige Windows-App (Electron) für Microsoft Flight Simulator 2020/2024.
 
 **Klassische EFB-Funktionen**
 - **Übersicht**: aktueller Flug, METAR für Abflug/Ziel/Ausweich, Schnellzugriff
-- **OFP (SimBrief)**: neuester Flugplan per Pilot-ID oder Username; Übersicht (Flug, Zeiten, Fuel, Gewichte, Route), Navlog, vollständiger OFP-Text, PDF-Link, Übergabe an den VATSIM-Flugplan (wenn der OFP einen Prefile-Link enthält)
-- **METAR / TAF**: Realwetter von aviationweather.gov mit einfacher Auswertung (Wind, Sicht, Ceiling, QNH, Flugkategorie)
-- **Rechner**: Einheiten (kg/lb/Liter/Gallonen, hPa/inHg, °C/°F, ft/m, NM/km, kt), Wind-Komponenten, Sinkflugplanung (TOD, V/S), Druck- und Dichtehöhe, Kältekorrektur (Faustformel), TAS/Mach (Näherung), Endurance
-- **Checklisten**: A320-Normal-Checkliste (generisch), abhakbar per Klick oder Leertaste, eigene Checklisten als JSON
-- **Uhren & Zeiten**: UTC, Stoppuhr, Countdown mit Signalton, Blockzeiten (OUT/OFF/ON/IN) mit Plan-Vergleich
-- **VATSIM Live**: eigener Flug (online/prefiled), Lotsen und ATIS an Abflug/Ziel/Ausweich, automatische Aktualisierung alle 30 s
+- **OFP (SimBrief)**: neuester Flugplan per Pilot-ID oder Username, als durchgehendes Dokument mit Seitenleiste: Flug, Zeiten, Kraftstoff (Balkengrafik), Gewichte (Auslastung), Route, Höhenprofil, Navlog, Wetter, NOTAMs, Alternativen (FL/CI), ATC-Flugplan und Original-OFP; PDF-Link, Filen auf VATSIM
+- **METAR / TAF**: standardmäßig nur METAR, TAF per Schalter; Quelle wählbar: aviationweather.gov (NOAA), VATSIM oder metar-taf.com (eigener API-Schlüssel, kostenpflichtig); einfache Auswertung (Wind, Sicht, Ceiling, QNH, Flugkategorie)
+- **Rechner – Performance**: Takeoff (V1/VR/V2, Klappen, FLEX-Temperatur, TOD/ASD/TOR mit Pistengrafik) und Landing (VLS/VAPP, Landestrecke mit Luft-/Ausrollstrecke, Vergleich der Autobrake-Stufen, Dispatch-Vorgabe) für die A320-Familie; Flugzeugtyp in den Einstellungen. **Näherungsmodell, siehe unten.**
+- **Rechner – Umrechnung**: Einheiten (kg/lb/Liter/Gallonen, hPa/inHg, °C/°F, ft/m, NM/km, kt), Wind-Komponenten, Sinkflugplanung (TOD, V/S), Druck- und Dichtehöhe, Kältekorrektur (Faustformel), TAS/Mach (Näherung), Endurance
+- **Checklisten**: A320 Family Normal Checklist (Aufbau nach der Airbus Normal Checklist, COCKPIT PREP bis SECURING THE AIRCRAFT), abhakbar per Klick oder Leertaste, „Checklist complete“ am Abschnittsende, eigene Checklisten als JSON
+- **Uhren & Zeiten**: UTC, Stoppuhr, Countdown mit Signalton, Estimated Times aus dem OFP (EOBT/ETOT/ELDT/EIBT mit Restzeit), Blockzeiten (OUT/OFF/ON/IN) mit Plan- und Est-Vergleich
+- **VATSIM Live**: eigener Flug (online/prefiled), Lotsen und ATIS an Abflug/Ziel/Ausweich, automatische Aktualisierung alle 30 s; Knopf „SimBrief-Flugplan auf VATSIM filen“ (offizieller Prefile-Link aus dem OFP, füllt das myVATSIM-Formular aus – abschicken dort selbst)
 
 **Eingebettete Seiten** (eigene Navigation, Zoom, „im Browser öffnen“, Logins bleiben gespeichert)
 
@@ -23,7 +24,6 @@ Eigenständige Windows-App (Electron) für Microsoft Flight Simulator 2020/2024.
 | ELEVATEX | `https://elevatex.app/` | Webseite des Flight-Trackers |
 | VATSIM Radar | `https://vatsim-radar.com/` | Webseite |
 | VATSIM Flugplan | `https://my.vatsim.net/pilots/flightplan` | Flugplanaufgabe über myVATSIM |
-| VATSIM | `https://vatsim.net/` | Homepage |
 | MSFS Flight Planner | `https://planner.flightsimulator.com/` | Offizieller Planner von MSFS 2024 mit Karten/Charts; Login mit dem Xbox- bzw. PlayStation-Konto, das mit MSFS 2024 verknüpft ist |
 | SimBrief Dispatch | `https://dispatch.simbrief.com/` | Flüge planen |
 
@@ -40,8 +40,8 @@ Alle Panels lassen sich unter **Einstellungen → Eingebettete Seiten** umbenenn
 ### Als Windows-Programm bauen (.exe)
 
 **`build.bat`** doppelklicken (oder `npm run dist` in der Eingabeaufforderung im Projektordner). Ergebnis im Ordner `dist`:
-- `SimEFB Setup 0.1.0.exe` – Installer mit Startmenü- und Desktop-Verknüpfung
-- `SimEFB-0.1.0-portable.exe` – läuft ohne Installation
+- `SimEFB Setup 0.2.0.exe` – Installer mit Startmenü- und Desktop-Verknüpfung
+- `SimEFB-0.2.0-portable.exe` – läuft ohne Installation
 
 Hinweis: Die EXE ist nicht signiert. Windows SmartScreen zeigt beim ersten Start eine Warnung; über „Weitere Informationen → Trotzdem ausführen“ starten. Ein eigenes Programmsymbol kann als `build/icon.ico` (256×256) abgelegt werden.
 
@@ -92,7 +92,7 @@ JSON-Datei in `Dokumente\SimEFB\checklists\` ablegen (Vorlage: `data/checklists/
 ## Datenquellen
 
 - SimBrief: `https://www.simbrief.com/api/xml.fetcher.php?userid=…|username=…&json=1` (Navigraph Developer Docs)
-- Wetter: `https://aviationweather.gov/api/data/metar|taf?ids=…&format=raw` (NOAA Aviation Weather Center)
+- Wetter: `https://aviationweather.gov/api/data/metar|taf?ids=…&format=raw` (NOAA Aviation Weather Center), `https://metar.vatsim.net/<ICAO,…>?format=json` (VATSIM, nur METAR), `https://api.metar-taf.com/metar|taf?api_key=…&v=2.3&id=…` (metar-taf.com, API-Schlüssel und Guthaben nötig)
 - VATSIM: `https://status.vatsim.net/status.json` → VATSIM Data Feed v3
 
 Die Abrufe laufen im Hauptprozess der App; es werden keine Zugangsdaten gespeichert außer den Logins der eingebetteten Webseiten (lokal, löschbar über „Web-Logins löschen“).
@@ -100,9 +100,32 @@ Die Abrufe laufen im Hauptprozess der App; es werden keine Zugangsdaten gespeich
 ## Bekannte Grenzen
 
 - Wetter ist Realwetter; das Simulatorwetter kann abweichen.
-- Startleistung und Landestrecke werden bewusst nicht berechnet (dafür das Fenix-EFB bzw. die Tools des jeweiligen Flugzeugs nutzen).
+- Der Performance-Rechner ist ein Näherungsmodell (siehe unten) und ersetzt nicht den Rechner des Flugzeug-Add-ons (Fenix, FlyByWire).
+- myVATSIM liegt hinter einer Cloudflare-Prüfung. Zeigt das Panel „Page Expired“, ist das Formular-Token bzw. die Sitzung abgelaufen: neu laden oder im Browser öffnen.
 - ATC-Anzeige erfasst Positionen, die mit dem ICAO-Code des Platzes beginnen (z. B. `EDDF_TWR`); Center-Positionen werden nicht angezeigt.
 - Ob eine eingebettete Seite funktioniert, hängt vom jeweiligen Anbieter ab (Login, Änderungen an der Seite).
+
+## Performance-Rechner: Methode und Quellen
+
+Die echten Airbus-Leistungsdaten (AFM/FCOM, FlySmart) sind nicht öffentlich. Der Rechner nutzt deshalb ein eigenes, vereinfachtes physikalisches Modell nach öffentlich dokumentierten Definitionen. **Nur für die Flugsimulation.**
+
+**Start**
+- Atmosphäre nach ICAO-Standardatmosphäre, Druckhöhe aus Platzhöhe und QNH.
+- VS1g aus einem angenommenen CLmax je Klappenstellung; V2 ≥ 1,13 VS1g und ≥ 1,10 VMCA, VR ≥ 1,05 VMCA, V1 zwischen VMCG und VR (CS 25.107).
+- Startlauf wird numerisch integriert: Schub (mit Höhen- und Geschwindigkeitsabfall, Flat-Rating bis ISA+15), Luftwiderstand, Rollreibung, Bahnneigung, Wind (Gegenwind 50 %, Rückenwind 150 %, CS 25.105).
+- TOD = max(1,15 × Strecke mit allen Triebwerken bis 35 ft, Strecke mit Triebwerksausfall kurz vor V1 bis 35 ft bzw. 15 ft auf nasser Bahn); ASD = beschleunigen bis V1 + 2 s + Vollbremsung ohne Umkehrschub (CS 25.109/25.113). V1 wird als Balanced V1 gewählt.
+- FLEX: höchste angenommene Temperatur, bei der TORA/TODA/ASDA noch reichen; höchstens 25 % Schubreduktion (FAA AC 25-13), höchstens ISA+55, nicht auf kontaminierter Bahn.
+- Nicht enthalten: Steiggradienten- und Hindernisgrenzen, Reifen- und Bremsenergie, MEL/CDL.
+
+**Landung**
+- VLS = 1,23 VS1g; VAPP = VLS + max(5 kt, 1/3 Gegenwind), höchstens +15 kt.
+- Landestrecke nach der „Operational Landing Distance“ (TALPA/EASA, Airbus Safety First Nr. 10): Luftstrecke 7 s bei Anfluggeschwindigkeit über Grund mit 4 % Fahrtabbau, danach Bremsen mit Autobrake-Sollwert (LO 1,7 m/s², MED 3,0 m/s²) oder bis zur Reibungsgrenze des Bahnzustands (RWYCC 6–1), Umkehrschub optional.
+- Im Flug wird 15 % Zuschlag empfohlen; die Planungsvorgabe (Dispatch) ist trocken Landestrecke / 0,6 und nass zusätzlich × 1,15.
+
+**Flugzeugdaten** (`src/renderer/js/modules/perf-data.js`)
+- Gewichte: höchste Gewichtsvariante laut Airbus „Aircraft Characteristics – Airport and Maintenance Planning“ (A319/A320/A321). Dein Flugzeug kann eine andere Variante haben.
+- Startschub: EASA-Musterzulassungen der CFM56-5B bzw. LEAP-1A.
+- CLmax, VMCG/VMCA, Widerstands- und Reibwerte sind **Annahmen**, abgestimmt auf typische Größenordnungen.
 
 ## Projektstruktur
 

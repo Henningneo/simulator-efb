@@ -1,7 +1,7 @@
 {
   "name": "sim-efb",
   "productName": "SimEFB",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Electronic Flight Bag für Microsoft Flight Simulator (private Nutzung)",
   "main": "src/main/main.js",
   "author": "Henning",
