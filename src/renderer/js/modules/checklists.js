@@ -26,10 +26,11 @@ export default {
     const save = () => localStorage.setItem(KEY, JSON.stringify(state));
     const cur = () => lists.find(l => l.id === listId) || lists[0];
     const sState = (l, i) => {
-      state[l.id] = state[l.id] || {};
-      state[l.id][i] = state[l.id][i] || [];
-      return state[l.id][i];
+      state[skey(l)] = state[skey(l)] || {};
+      state[skey(l)][i] = state[skey(l)][i] || [];
+      return state[skey(l)][i];
     };
+    const skey = l => l.id + (l.version ? '@' + l.version : '');
     const sectionDone = (l, i) => l.sections[i].items.every((_, k) => sState(l, i)[k]);
 
     const render = () => {
@@ -55,20 +56,21 @@ export default {
         ${l.error ? `<div class="card"><p class="error">${esc(l.error)}</p></div>` : ''}
         ${l.disclaimer ? `<p class="hint">${esc(l.disclaimer)}</p>` : ''}
         <div class="cl-tabs">
-          ${l.sections.map((s, i) => `<button class="cl-tab ${i === sectionIdx ? 'active' : ''} ${sectionDone(l, i) ? 'done' : ''}" data-sec="${i}">${esc(s.title)}</button>`).join('')}
+          ${l.sections.map((s, i) => `<button class="cl-tab ${s.style === 'alt' ? 'alt' : ''} ${i === sectionIdx ? 'active' : ''} ${sectionDone(l, i) ? 'done' : ''}" data-sec="${i}">${esc(s.title)}</button>`).join('')}
         </div>
-        ${sec ? `<div class="card accent">
-          <h2>${esc(sec.title)}</h2>
+        ${sec ? `<div class="card accent cl-card ${sec.style === 'alt' ? 'alt' : ''}">
+          <h2 class="cl-title">${esc(sec.title)}</h2>
           ${sec.items.map((it, k) => `
             <div class="cl-item ${st[k] ? 'checked' : ''} ${k === nextIdx ? 'next' : ''}" data-item="${k}">
               <span class="chk">${st[k] ? '&#10003;' : ''}</span>
-              <span class="cl-ch">${esc(it.c)}${it.n ? `<span class="cl-note">${esc(it.n)}</span>` : ''}</span>
+              <span class="cl-ch">${esc(it.c)}${it.n ? `<span class="cl-note">${esc(it.n)}</span>` : ''}${Array.isArray(it.memo) ? `<span class="cl-memo">${it.memo.map(esc).join('<br>')}</span>` : ''}</span>
               <span class="cl-resp">${esc(it.r || '')}</span>
             </div>`).join('')}
           ${nextIdx === -1 ? `<div class="cl-complete-wrap">
               <button class="btn cl-complete" data-a="next-sec">${esc(sec.title)} – Checklist complete</button>
               ${sectionIdx < l.sections.length - 1 ? `<div class="hint">weiter mit ${esc(l.sections[sectionIdx + 1].title)}</div>` : '<div class="hint">Letzter Abschnitt</div>'}
             </div>` : ''}
+          ${Array.isArray(sec.notes) && sec.notes.length ? `<ol class="cl-notes">${sec.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ol>` : ''}
         </div>
         <p class="hint">Tipp: Leertaste hakt den nächsten Punkt ab, Rücktaste nimmt den letzten zurück.</p>` : ''}`;
 
@@ -91,12 +93,12 @@ export default {
         render();
       }));
       page.querySelector('[data-a=reset-sec]').addEventListener('click', () => {
-        state[l.id][sectionIdx] = [];
+        state[skey(l)][sectionIdx] = [];
         save();
         render();
       });
       page.querySelector('[data-a=reset-all]').addEventListener('click', () => {
-        state[l.id] = {};
+        state[skey(l)] = {};
         sectionIdx = 0;
         save();
         render();

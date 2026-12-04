@@ -25,7 +25,8 @@ export function createPanelModule(cfg) {
     group: cfg.group || 'Weitere',
     icon: cfg.icon || PANEL_ICONS[cfg.id] || 'link',
     panel: true,
-    signature: `${cfg.url}|${cfg.name}`,
+    openMode: cfg.openMode || 'embed',
+    signature: `${cfg.url}|${cfg.name}|${cfg.openMode || ""}`,
     mount(page, ctx) {
       page.innerHTML = `
         <div class="panel-toolbar">
@@ -47,6 +48,7 @@ export function createPanelModule(cfg) {
       let zoom = 1;
       let loadedOnce = false;
       let failed = false;
+      let forceEmbed = false;
 
       const showMsg = (html, withRetry = true) => {
         let msg = body.querySelector('.panel-msg');
@@ -66,6 +68,22 @@ export function createPanelModule(cfg) {
       const create = () => {
         if (!cfg.url) {
           showMsg(`<h2>${esc(cfg.name)}</h2><p>Für dieses Panel ist noch keine Adresse eingetragen.</p>${cfg.note ? `<p class="hint">${esc(cfg.note)}</p>` : ''}`);
+          return;
+        }
+        if (cfg.openMode === 'external' && !forceEmbed) {
+          showMsg(`<h2>${esc(cfg.name)}</h2>
+            <p>Dieses Panel öffnet sich im Standardbrowser.</p>
+            ${cfg.note ? `<p class="hint">${esc(cfg.note)}</p>` : ''}
+            <div class="row" style="justify-content:center">
+              <button class="btn" data-a="ext-open">${icon('external')} Im Standardbrowser öffnen</button>
+              <button class="btn secondary" data-a="embed">Trotzdem hier laden</button>
+            </div>`, false);
+          body.querySelector('[data-a=ext-open]').addEventListener('click', () => ctx.api.openExternal(cfg.url));
+          body.querySelector('[data-a=embed]').addEventListener('click', () => {
+            forceEmbed = true;
+            body.querySelector('.panel-msg')?.remove();
+            create();
+          });
           return;
         }
         wv = document.createElement('webview');

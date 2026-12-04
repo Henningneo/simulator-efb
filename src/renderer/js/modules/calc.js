@@ -5,6 +5,7 @@ import { ofpSummary } from './ofp-util.js';
 import { parseMetar } from './metar.js';
 import { aircraftById } from './perf-data.js';
 import { calcTakeoff, calcLanding, RWY_CONDITIONS, AUTOBRAKE } from './perf-calc.js';
+import { tlrHtml } from './tlr.js';
 
 const f = (v, d = 0) => (isFinite(v) ? Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }) : '–');
 const rad = d => (d * Math.PI) / 180;
@@ -305,7 +306,7 @@ export default {
   icon: 'calc',
   group: 'EFB',
   mount(page, ctx) {
-    let mode = localStorage.getItem('efb.calc.mode') || 'perf';
+    let mode = localStorage.getItem('efb.calc.mode2') || 'sb';
     let perfTab = localStorage.getItem('efb.calc.perfTab') || 'to';
     const inputs = loadInputs();
     const saveInputs = () => localStorage.setItem(LS_PERF, JSON.stringify(inputs));
@@ -317,19 +318,50 @@ export default {
         <div class="page-head">
           <h1>Rechner</h1>
           <div class="seg">
-            <button class="seg-btn ${mode === 'perf' ? 'active' : ''}" data-mode="perf">Performance</button>
+            <button class="seg-btn ${mode === 'sb' ? 'active' : ''}" data-mode="sb">SimBrief-Performance</button>
+            <button class="seg-btn ${mode === 'perf' ? 'active' : ''}" data-mode="perf">Eigene Näherung</button>
             <button class="seg-btn ${mode === 'conv' ? 'active' : ''}" data-mode="conv">Umrechnung</button>
           </div>
         </div>
         <div data-r="body"></div>`;
       page.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {
         mode = b.dataset.mode;
-        localStorage.setItem('efb.calc.mode', mode);
+        localStorage.setItem('efb.calc.mode2', mode);
         render();
       }));
       const body = page.querySelector('[data-r=body]');
       if (mode === 'conv') renderConv(body);
+      else if (mode === 'sb') renderSb(body);
       else renderPerf(body);
+    };
+
+    // ----- SimBrief-Performance (TLR aus dem OFP) -----
+    const renderSb = body => {
+      const s = ofpSummary(ctx.ofp);
+      const html = tlrHtml(s);
+      body.innerHTML = `
+        <div class="row perf-tools" style="margin-bottom:14px;align-items:center">
+          <span class="hint">${s ? `OFP ${esc(s.callsign || '')} ${esc(s.origin.icao_code || '')}–${esc(s.destination.icao_code || '')}` : 'Kein OFP geladen'}</span>
+          <span class="grow"></span>
+          <button class="btn secondary small" data-a="sb-open">SimBrief öffnen</button>
+          <button class="btn small" data-a="sb-load">OFP neu laden</button>
+        </div>
+        ${html || `<div class="card empty">
+          <h2>Keine Startbahnanalyse im OFP</h2>
+          <p>SimBrief rechnet Takeoff- und Landing-Performance (TLR), wenn beim Planen <b>Runway Analysis</b> eingeschaltet ist
+          (SimBrief Dispatch › New Flight › Option „Runway Analysis“). Danach den Flug erzeugen und hier „OFP neu laden“.</p>
+          <p class="hint">Für eine Rechnung mit geänderten Werten: in SimBrief Dispatch das Menü „Performance & Tools“ nutzen (Button „SimBrief öffnen“), oder hier „Eigene Näherung“.</p>
+        </div>`}
+        ${html ? '<p class="hint perf-disclaimer">Werte aus der SimBrief-Startbahnanalyse zum Zeitpunkt der OFP-Erstellung. Bei geändertem Wetter oder Gewicht in SimBrief neu rechnen. Nur für die Flugsimulation.</p>' : ''}`;
+      body.querySelector('[data-a=sb-open]').addEventListener('click', () => ctx.navigate('panel:simbrief'));
+      body.querySelector('[data-a=sb-load]').addEventListener('click', async () => {
+        try {
+          await ctx.loadOfp();
+          ctx.toast('OFP geladen.');
+        } catch (e) {
+          ctx.toast(String(e.message || e), true);
+        }
+      });
     };
 
     // ----- Umrechnung (bisherige Rechner) -----
@@ -552,6 +584,7 @@ export default {
     };
 
     ctx.on('settings', () => mode === 'perf' && render());
+    ctx.on('ofp', () => mode === 'sb' && render());
     render();
   }
 };

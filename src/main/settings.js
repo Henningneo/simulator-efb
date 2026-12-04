@@ -24,8 +24,8 @@ const DEFAULT_PANELS = [
     id: 'vdgs',
     name: 'VDGS',
     group: 'Bodenabfertigung',
-    url: 'https://vdgs.nool.ee/',
-    note: 'Das Nool-VDGS ist ein Sim-Modul, das die Andocksysteme an unterstützten Flughäfen ansteuert (inkl. vACDM-Zeiten auf VATSIM). Hier wird die Projektseite mit unterstützten Flughäfen angezeigt.'
+    url: 'https://vats.im/vdgs',
+    note: 'VATSIM-VDGS (vats.im/vdgs). Anmeldung mit dem VATSIM-Konto. Klappt die Anmeldung eingebettet nicht, unter Einstellungen > Panels „Öffnen: Standardbrowser“ wählen.'
   },
   {
     id: 'elevatex',
@@ -46,7 +46,8 @@ const DEFAULT_PANELS = [
     name: 'VATSIM Flugplan',
     group: 'VATSIM',
     url: 'https://my.vatsim.net/pilots/flightplan',
-    note: 'Flugplan-Aufgabe über myVATSIM (Login mit VATSIM-Konto). Erscheint „Page Expired“, ist die Sitzung bzw. das Formular-Token abgelaufen: Seite neu laden oder im Browser öffnen.'
+    openMode: 'external',
+    note: 'Flugplan-Aufgabe über myVATSIM. myVATSIM prüft Besucher mit Cloudflare („Are you human“); diese Prüfung scheitert in eingebetteten Seiten oft. Deshalb öffnet das Panel standardmäßig den Standardbrowser.'
   },
   {
     id: 'msfs-planner',
@@ -68,7 +69,7 @@ const DEFAULTS = {
   theme: 'lufthansa',
   simbrief: { username: '', userid: '' },
   vatsim: { cid: '', callsign: '' },
-  weather: { source: 'awc', metarTafKey: '' },
+  weather: { source: 'vatsim', metarTafKey: '' },
   aircraft: { type: 'A320' },
   alwaysOnTop: false,
   zoom: 1,
@@ -131,6 +132,34 @@ function mergePanels(saved) {
   return result;
 }
 
+// Einmalige Anpassungen gespeicherter Einstellungen an neue Standardwerte
+const MIGRATIONS = {
+  'v0.3-defaults': data => {
+    if (data.weather && data.weather.source === 'awc') data.weather.source = 'vatsim';
+    for (const p of data.panels || []) {
+      if (p.id === 'vdgs' && /vdgs\.nool\.ee/i.test(p.url || '')) {
+        const def = DEFAULT_PANELS.find(d => d.id === 'vdgs');
+        p.url = def.url;
+        p.note = def.note;
+      }
+      if (p.id === 'vatsim-fp' && !p.openMode) {
+        const def = DEFAULT_PANELS.find(d => d.id === 'vatsim-fp');
+        p.openMode = def.openMode;
+        p.note = def.note;
+      }
+    }
+  }
+};
+
+function migrate(data) {
+  const done = Array.isArray(data.migrations) ? data.migrations : [];
+  for (const [id, fn] of Object.entries(MIGRATIONS)) {
+    if (!done.includes(id)) fn(data);
+  }
+  data.migrations = Object.keys(MIGRATIONS);
+  return data;
+}
+
 function load() {
   let data = {};
   try {
@@ -138,6 +167,7 @@ function load() {
   } catch (_) {
     data = {};
   }
+  migrate(data);
   return {
     ...DEFAULTS,
     ...data,

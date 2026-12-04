@@ -87,16 +87,20 @@ export default {
         <h2 style="margin-top:24px">Eingebettete Seiten und Panels</h2>
         <div class="card">
           <table class="tbl" data-r="panels">
-            <tr><th>Aktiv</th><th>Name</th><th>Gruppe</th><th>Adresse (URL)</th><th></th></tr>
+            <tr><th>Aktiv</th><th>Name</th><th>Gruppe</th><th>Adresse (URL)</th><th>Öffnen</th><th></th></tr>
             ${panels.map((p, i) => `
               <tr data-i="${i}">
                 <td><input type="checkbox" data-f="enabled" ${p.enabled !== false ? 'checked' : ''}></td>
                 <td><input type="text" data-f="name" value="${esc(p.name)}" style="width:160px"></td>
                 <td><input type="text" data-f="group" value="${esc(p.group || '')}" style="width:130px"></td>
                 <td style="width:100%"><input type="url" data-f="url" value="${esc(p.url)}" style="width:100%" placeholder="https://… oder http://localhost:PORT"></td>
+                <td><select class="input" data-f="openMode" style="width:150px">
+                  <option value="embed" ${p.openMode !== 'external' ? 'selected' : ''}>Eingebettet</option>
+                  <option value="external" ${p.openMode === 'external' ? 'selected' : ''}>Standardbrowser</option>
+                </select></td>
                 <td><button class="btn secondary small" data-del="${i}">Entfernen</button></td>
               </tr>
-              ${p.note ? `<tr><td></td><td colspan="4" class="hint" style="white-space:normal;padding-top:0">${esc(p.note)}</td></tr>` : ''}`).join('')}
+              ${p.note ? `<tr><td></td><td colspan="5" class="hint" style="white-space:normal;padding-top:0">${esc(p.note)}</td></tr>` : ''}`).join('')}
           </table>
           <div class="row" style="margin-top:12px">
             <button class="btn secondary small" data-a="add-panel">Panel hinzufügen</button>
@@ -117,6 +121,7 @@ export default {
         p.name = row.querySelector('[data-f=name]').value.trim() || 'Panel';
         p.group = row.querySelector('[data-f=group]').value.trim() || 'Weitere';
         p.url = row.querySelector('[data-f=url]').value.trim();
+        p.openMode = row.querySelector('[data-f=openMode]').value;
       });
     };
 

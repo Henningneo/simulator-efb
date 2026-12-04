@@ -1,8 +1,9 @@
 // Übersicht: aktueller Flug, Wetter an Abflug/Ziel, Schnellzugriffe
 
-import { esc, hhmm, durationHM, num, errMsg } from '../util.js';
+import { esc, errMsg } from '../util.js';
 import { icon } from '../icons.js';
-import { ofpSummary, airportLine } from './ofp-util.js';
+import { ofpSummary } from './ofp-util.js';
+import { heroHtml, timelineHtml, fuelBarHtml } from './flight-visual.js';
 import { parseMetar } from './metar.js';
 import { PANEL_ICONS } from './panel.js';
 
@@ -21,18 +22,7 @@ export default {
       const panels = (ctx.settings.panels || []).filter(p => p.enabled !== false);
 
       const flight = s
-        ? `<div class="card accent">
-            <h2>${esc(s.callsign)} &nbsp;${esc(s.origin.icao_code || '')} &rarr; ${esc(s.destination.icao_code || '')}</h2>
-            <dl class="kv">
-              <dt>Abflug</dt><dd>${esc(airportLine(s.origin))} ${s.origin.name ? `<span class="muted">${esc(s.origin.name)}</span>` : ''}</dd>
-              <dt>Ziel</dt><dd>${esc(airportLine(s.destination))} ${s.destination.name ? `<span class="muted">${esc(s.destination.name)}</span>` : ''}</dd>
-              <dt>Ausweich</dt><dd>${esc(airportLine(s.alternate))}</dd>
-              <dt>OUT / IN (Plan)</dt><dd>${hhmm(s.sched.out)} / ${hhmm(s.sched.in)} UTC</dd>
-              <dt>ETE</dt><dd>${durationHM(s.ete)}</dd>
-              <dt>Block Fuel</dt><dd>${num(s.fuel.plan_ramp)} ${s.unit}</dd>
-              <dt>ZFW / TOW</dt><dd>${num(s.weights.est_zfw)} / ${num(s.weights.est_tow)} ${s.unit}</dd>
-            </dl>
-          </div>`
+        ? heroHtml(s) + `<div class="grid cols-2 stretch">${timelineHtml(s)}${fuelBarHtml(s)}</div>`
         : `<div class="card accent"><h2>Kein Flug geladen</h2>
             <p class="muted">Lade deinen neuesten SimBrief-OFP, dann erscheinen hier Flugdaten und Wetter.</p>
             <button class="btn" data-a="load">OFP laden</button></div>`;
@@ -48,9 +38,10 @@ export default {
                 .map(id => {
                   const m = wx[id] && wx[id].metar[0];
                   const p = m ? parseMetar(m) : null;
-                  return `<div class="card"><h3>${esc(id)} ${p && p.category ? `<span class="badge ${p.category}">${p.category}</span>` : ''}</h3>
-                    <p class="pre">${esc(m || 'Kein METAR verfügbar')}</p>
-                    ${p ? `<p class="muted">${esc(p.summary)}</p>` : ''}</div>`;
+                  const role = id === s.origin.icao_code ? 'Abflug' : id === s.destination.icao_code ? 'Ziel' : 'Ausweich';
+                  return `<div class="card wx-mini"><div class="wx-mini-head"><span class="wx-mini-ic">${icon('weather')}</span>
+                    <b>${esc(id)}</b><span class="muted">${role}</span>${p && p.category ? `<span class="badge ${p.category}">${p.category}</span>` : ''}</div>
+                    <p class="pre metar-raw">${esc(m || 'Kein METAR verfügbar')}</p></div>`;
                 })
                 .join('');
 
@@ -59,7 +50,8 @@ export default {
           <button class="btn secondary small" data-a="reload-wx">Wetter aktualisieren</button>
           <button class="btn small" data-a="load">OFP neu laden</button>
         </div>
-        <div class="grid cols-2 stretch">${flight}<div class="grid">${wxCards}</div></div>
+        ${flight}
+        ${s ? `<h2 style="margin-top:20px">METAR</h2><div class="grid cols-3 stretch">${wxCards}</div>` : ''}
         <h2 style="margin-top:24px">Schnellzugriff</h2>
         <div class="grid cols-4 stretch">
           ${[
@@ -67,7 +59,7 @@ export default {
             ['weather', 'weather', 'METAR / TAF'],
             ['checklists', 'checklist', 'Checklisten'],
             ['calc', 'calc', 'Rechner'],
-            ['timers', 'clock', 'Uhren & Blockzeiten'],
+            ['timers', 'clock', 'Uhren & Zeiten'],
             ['vatsim', 'radar', 'VATSIM Live']
           ].map(([id, ic, t]) => quick(id, ic, t)).join('')}
           ${panels.map(p => quick('panel:' + p.id, p.icon || PANEL_ICONS[p.id], p.name)).join('')}
@@ -86,8 +78,7 @@ export default {
     };
 
     const quick = (id, ic, title) =>
-      `<button class="card" data-go="${esc(id)}" style="cursor:pointer;display:flex;align-items:center;gap:12px;text-align:left;font-weight:600">
-        <span style="width:28px;height:28px;color:var(--accent)">${icon(ic || 'link')}</span>${esc(title)}</button>`;
+      `<button class="card quick-tile" data-go="${esc(id)}"><span class="quick-ic">${icon(ic || 'link')}</span><span>${esc(title)}</span></button>`;
 
     const loadWx = async (force = false) => {
       const s = ofpSummary(ctx.ofp);

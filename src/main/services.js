@@ -146,7 +146,7 @@ async function metarTafCom(endpoint, id, apiKey) {
 async function weather(ids, opts = {}) {
   const list = cleanIds(ids);
   if (!list.length) throw new Error('Bitte mindestens einen ICAO-Code eingeben.');
-  const source = WX_SOURCES[opts.source] ? opts.source : 'awc';
+  const source = WX_SOURCES[opts.source] ? opts.source : 'vatsim';
   const wantTaf = opts.taf !== false;
   const out = emptyWx(list);
   const errors = [];

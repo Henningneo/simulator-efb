@@ -1,24 +1,16 @@
-/* Condor-Anmutung: freundlich, runde Formen, Streifen als Markenelement */
+/* Condor-Anmutung: warme dunkle Flächen, runde Formen, Streifen als Markenelement */
 body[data-theme="condor"] .topbar { border-bottom: 0; }
 body[data-theme="condor"] .topbar::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 6px;
+  content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 4px;
   background: linear-gradient(90deg,
     #FFC800 0 20%, #E4343E 20% 40%, #0E8FD3 40% 60%, #3EA64A 60% 80%, #F3E7D3 80% 100%);
   z-index: 2;
 }
-body[data-theme="condor"] .topbar select,
-body[data-theme="condor"] .icon-btn { background: #FFF6DC; border-color: rgba(29,29,27,0.15); }
-body[data-theme="condor"] .topbar select option { color: #1D1D1B; }
-body[data-theme="condor"] .sidenav { border-right: 1px solid rgba(29,29,27,0.08); padding-top: 16px; }
-body[data-theme="condor"] .page-head h1 { text-shadow: none; font-size: 28px; }
 body[data-theme="condor"] .brand-title { font-weight: 800; font-size: 21px; letter-spacing: -0.01em; }
-body[data-theme="condor"] .card.accent { border-top: 6px solid #FFC800; }
+body[data-theme="condor"] .card.accent { border-top: 4px solid #FFC800; }
 body[data-theme="condor"] .grid > .card.accent:nth-child(5n+2) { border-top-color: #E4343E; }
 body[data-theme="condor"] .grid > .card.accent:nth-child(5n+3) { border-top-color: #0E8FD3; }
 body[data-theme="condor"] .grid > .card.accent:nth-child(5n+4) { border-top-color: #3EA64A; }
 body[data-theme="condor"] .grid > .card.accent:nth-child(5n+5) { border-top-color: #E8D5B0; }
 body[data-theme="condor"] .btn { border-radius: 999px; padding-left: 18px; padding-right: 18px; }
 body[data-theme="condor"] .btn.small { padding-left: 14px; padding-right: 14px; }
-body[data-theme="condor"] .page-head .btn.secondary { background: #fff; }
-body[data-theme="condor"] .nav-item { border-radius: 999px; padding-left: 14px; }
-body[data-theme="condor"] .panel-toolbar .icon-btn { background: #FFF6DC; color: #1D1D1B; }

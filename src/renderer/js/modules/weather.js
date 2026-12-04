@@ -48,8 +48,8 @@ export default {
     const hint = page.querySelector('[data-r=source-hint]');
 
     const syncSource = () => {
-      const cur = (ctx.settings.weather && ctx.settings.weather.source) || 'awc';
-      sel.value = SOURCES.some(s => s[0] === cur) ? cur : 'awc';
+      const cur = (ctx.settings.weather && ctx.settings.weather.source) || 'vatsim';
+      sel.value = SOURCES.some(s => s[0] === cur) ? cur : 'vatsim';
       const s = SOURCES.find(x => x[0] === sel.value);
       hint.textContent = `${s[2]} Das Simulatorwetter kann vom Realwetter abweichen, z. B. bei voreingestellten Wetterlagen.`;
     };
@@ -69,7 +69,6 @@ export default {
         return `<div class="card accent">
           <h2>${esc(id)} ${p && p.category ? `<span class="badge ${p.category}">${p.category}</span>` : ''}</h2>
           ${d.metar.length ? `<p class="pre wx-metar">${esc(d.metar[0])}</p>` : '<p class="muted">Kein METAR verfügbar.</p>'}
-          ${p && p.summary ? `<p class="muted" style="margin-bottom:0">${esc(p.summary)}</p>` : ''}
           ${d.metar.length > 1 ? `<details class="wx-older"><summary class="hint">Ältere METAR (${d.metar.length - 1})</summary>${d.metar.slice(1).map(m => `<p class="pre" style="opacity:.65">${esc(m)}</p>`).join('')}</details>` : ''}
           ${showTaf ? `<h3 style="margin-top:14px">TAF</h3><p class="pre">${esc(d.taf || 'Kein TAF verfügbar.')}</p>` : ''}
         </div>`;

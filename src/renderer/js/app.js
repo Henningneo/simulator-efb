@@ -52,7 +52,8 @@ const ctx = {
   navigate,
   openInPanel(panelId, url) {
     const id = 'panel:' + panelId;
-    if (!modules.find(m => m.id === id)) {
+    const mod = modules.find(m => m.id === id);
+    if (!mod || mod.openMode === 'external') {
       api.openExternal(url);
       return;
     }
@@ -108,7 +109,7 @@ function rebuildNav() {
   });
   nav.innerHTML = order
     .map(g => `<div class="nav-group">${esc(g)}</div>` +
-      groups.get(g).map(m => `<button class="nav-item" data-id="${esc(m.id)}">${icon(m.icon)}<span>${esc(m.title)}</span></button>`).join(''))
+      groups.get(g).map(m => `<button class="nav-item" data-id="${esc(m.id)}"><span class="nav-ic">${icon(m.icon)}</span><span>${esc(m.title)}</span></button>`).join(''))
     .join('');
   nav.querySelectorAll('.nav-item').forEach(b => b.addEventListener('click', () => navigate(b.dataset.id)));
 

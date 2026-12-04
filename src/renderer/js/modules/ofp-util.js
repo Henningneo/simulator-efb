@@ -44,6 +44,7 @@ export function ofpSummary(o) {
     },
     atcText: o.atc && o.atc.flightplan_text,
     impacts: o.impacts && typeof o.impacts === 'object' ? o.impacts : null,
+    tlr: o.tlr && typeof o.tlr === 'object' ? o.tlr : null,
     general: g,
     generated: o.params && o.params.time_generated ? new Date(Number(o.params.time_generated) * 1000) : null,
     staticId: o.params && o.params.static_id,

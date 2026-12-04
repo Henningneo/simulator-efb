@@ -5,13 +5,14 @@ Eigenständige Windows-App (Electron) für Microsoft Flight Simulator 2020/2024.
 ## Inhalt
 
 **Klassische EFB-Funktionen**
-- **Übersicht**: aktueller Flug, METAR für Abflug/Ziel/Ausweich, Schnellzugriff
-- **OFP (SimBrief)**: neuester Flugplan per Pilot-ID oder Username, als durchgehendes Dokument mit Seitenleiste: Flug, Zeiten, Kraftstoff (Balkengrafik), Gewichte (Auslastung), Route, Höhenprofil, Navlog, Wetter, NOTAMs, Alternativen (FL/CI), ATC-Flugplan und Original-OFP; PDF-Link, Filen auf VATSIM
-- **METAR / TAF**: standardmäßig nur METAR, TAF per Schalter; Quelle wählbar: aviationweather.gov (NOAA), VATSIM oder metar-taf.com (eigener API-Schlüssel, kostenpflichtig); einfache Auswertung (Wind, Sicht, Ceiling, QNH, Flugkategorie)
-- **Rechner – Performance**: Takeoff (V1/VR/V2, Klappen, FLEX-Temperatur, TOD/ASD/TOR mit Pistengrafik) und Landing (VLS/VAPP, Landestrecke mit Luft-/Ausrollstrecke, Vergleich der Autobrake-Stufen, Dispatch-Vorgabe) für die A320-Familie; Flugzeugtyp in den Einstellungen. **Näherungsmodell, siehe unten.**
+- **Übersicht**: grafische Flugkarte (Strecke, Reiseflughöhe, Blockzeit, Kraftstoff, Gewicht), Zeitleiste OUT/OFF/ON/IN, Kraftstoffbalken, METAR (kodiert) für Abflug/Ziel/Ausweich, Schnellzugriff
+- **OFP (SimBrief)**: neuester Flugplan per Pilot-ID oder Username, als Original-OFP auf einer A4-Seite (Papier hell/dunkel, Schriftgröße einstellbar); die Seitenleiste springt zu den erkannten Abschnitten (Head OFP, Fuel Planning, Weights, Times, Routing, Flight Log, Wind, Weather, NOTAM, ATC Flight Plan …); PDF-Link, Filen auf VATSIM
+- **METAR / TAF**: standardmäßig nur METAR, TAF per Schalter; Quelle wählbar: aviationweather.gov (NOAA), VATSIM oder metar-taf.com (eigener API-Schlüssel, kostenpflichtig); Standardquelle VATSIM; nur kodierte Meldungen mit Flugkategorie
+- **Rechner – SimBrief-Performance**: zeigt die SimBrief-Startbahnanalyse (TLR) aus dem OFP: V1/VR/V2, FLEX, Klappen, Schub, Begrenzung, Pistengrafik mit Entscheidungs-/Startabbruch-/Startstrecke, alle Bahnen; Landing mit VREF, Bremse und Landestrecke. Voraussetzung: in SimBrief „Runway Analysis“ beim Planen einschalten
+- **Rechner – Eigene Näherung**: Takeoff (V1/VR/V2, Klappen, FLEX-Temperatur, TOD/ASD/TOR mit Pistengrafik) und Landing (VLS/VAPP, Landestrecke mit Luft-/Ausrollstrecke, Vergleich der Autobrake-Stufen, Dispatch-Vorgabe) für die A320-Familie; Flugzeugtyp in den Einstellungen. **Näherungsmodell, siehe unten.**
 - **Rechner – Umrechnung**: Einheiten (kg/lb/Liter/Gallonen, hPa/inHg, °C/°F, ft/m, NM/km, kt), Wind-Komponenten, Sinkflugplanung (TOD, V/S), Druck- und Dichtehöhe, Kältekorrektur (Faustformel), TAS/Mach (Näherung), Endurance
-- **Checklisten**: A320 Family Normal Checklist (Aufbau nach der Airbus Normal Checklist, COCKPIT PREP bis SECURING THE AIRCRAFT), abhakbar per Klick oder Leertaste, „Checklist complete“ am Abschnittsende, eigene Checklisten als JSON
-- **Uhren & Zeiten**: UTC, Stoppuhr, Countdown mit Signalton, Estimated Times aus dem OFP (EOBT/ETOT/ELDT/EIBT mit Restzeit), Blockzeiten (OUT/OFF/ON/IN) mit Plan- und Est-Vergleich
+- **Checklisten**: A319/A320/A321 Normal Checklist nach der Vorlage C3 (Oct 2025): COCKPIT PREPARATION bis SECURING THE AIRCRAFT, dazu DEPARTURE CHANGE und Single-Engine-Taxi; ECAM-Memo-Punkte grün darunter, abhakbar per Klick oder Leertaste, „Checklist complete“ am Abschnittsende, eigene Checklisten als JSON
+- **Uhren & Zeiten**: UTC und Lokalzeit, Stoppuhr, Estimated Times aus dem OFP (EOBT/ETOT/ELDT/EIBT in UTC und Lokalzeit, mit Restzeit)
 - **VATSIM Live**: eigener Flug (online/prefiled), Lotsen und ATIS an Abflug/Ziel/Ausweich, automatische Aktualisierung alle 30 s; Knopf „SimBrief-Flugplan auf VATSIM filen“ (offizieller Prefile-Link aus dem OFP, füllt das myVATSIM-Formular aus – abschicken dort selbst)
 
 **Eingebettete Seiten** (eigene Navigation, Zoom, „im Browser öffnen“, Logins bleiben gespeichert)
@@ -20,14 +21,14 @@ Eigenständige Windows-App (Electron) für Microsoft Flight Simulator 2020/2024.
 |---|---|---|
 | Fenix EFB | `http://localhost:8083` | Web-EFB des Fenix A320, läuft nur, wenn der Fenix im Sim geladen ist |
 | GSX | (leer) | GSX Pro hat **kein offizielles Web-Panel**. Möglich über das Community-Tool *FlightSimServer* (Browser-Oberfläche im LAN); dessen Adresse eintragen |
-| VDGS | `https://vdgs.nool.ee/` | Das Nool-VDGS ist ein Sim-Modul für Andocksysteme (inkl. vACDM-Zeiten auf VATSIM). Es gibt keine Piloten-Webansicht; eingebettet ist die Projektseite (unterstützte Flughäfen) |
+| VDGS | `https://vats.im/vdgs` | VATSIM-VDGS, Anmeldung mit dem VATSIM-Konto |
 | ELEVATEX | `https://elevatex.app/` | Webseite des Flight-Trackers |
 | VATSIM Radar | `https://vatsim-radar.com/` | Webseite |
-| VATSIM Flugplan | `https://my.vatsim.net/pilots/flightplan` | Flugplanaufgabe über myVATSIM |
+| VATSIM Flugplan | `https://my.vatsim.net/pilots/flightplan` | Flugplanaufgabe über myVATSIM; öffnet standardmäßig im Standardbrowser, weil die Cloudflare-Prüfung eingebettet oft scheitert |
 | MSFS Flight Planner | `https://planner.flightsimulator.com/` | Offizieller Planner von MSFS 2024 mit Karten/Charts; Login mit dem Xbox- bzw. PlayStation-Konto, das mit MSFS 2024 verknüpft ist |
 | SimBrief Dispatch | `https://dispatch.simbrief.com/` | Flüge planen |
 
-Alle Panels lassen sich unter **Einstellungen → Eingebettete Seiten** umbenennen, umgruppieren, deaktivieren, ändern oder ergänzen.
+Alle Panels lassen sich unter **Einstellungen → Eingebettete Seiten** umbenennen, umgruppieren, deaktivieren, ändern oder ergänzen. Pro Panel ist wählbar, ob es eingebettet oder im Standardbrowser öffnet.
 
 **Themes**: Lufthansa und Condor, umschaltbar oben rechts. Farben und Typografie sind angenähert; es sind **keine Original-Logos oder Bilddateien** enthalten.
 
@@ -40,8 +41,8 @@ Alle Panels lassen sich unter **Einstellungen → Eingebettete Seiten** umbenenn
 ### Als Windows-Programm bauen (.exe)
 
 **`build.bat`** doppelklicken (oder `npm run dist` in der Eingabeaufforderung im Projektordner). Ergebnis im Ordner `dist`:
-- `SimEFB Setup 0.2.0.exe` – Installer mit Startmenü- und Desktop-Verknüpfung
-- `SimEFB-0.2.0-portable.exe` – läuft ohne Installation
+- `SimEFB Setup 0.3.0.exe` – Installer mit Startmenü- und Desktop-Verknüpfung
+- `SimEFB-0.3.0-portable.exe` – läuft ohne Installation
 
 Hinweis: Die EXE ist nicht signiert. Windows SmartScreen zeigt beim ersten Start eine Warnung; über „Weitere Informationen → Trotzdem ausführen“ starten. Ein eigenes Programmsymbol kann als `build/icon.ico` (256×256) abgelegt werden.
 
@@ -101,7 +102,8 @@ Die Abrufe laufen im Hauptprozess der App; es werden keine Zugangsdaten gespeich
 
 - Wetter ist Realwetter; das Simulatorwetter kann abweichen.
 - Der Performance-Rechner ist ein Näherungsmodell (siehe unten) und ersetzt nicht den Rechner des Flugzeug-Add-ons (Fenix, FlyByWire).
-- myVATSIM liegt hinter einer Cloudflare-Prüfung. Zeigt das Panel „Page Expired“, ist das Formular-Token bzw. die Sitzung abgelaufen: neu laden oder im Browser öffnen.
+- myVATSIM liegt hinter einer Cloudflare-Prüfung, die in eingebetteten Seiten oft scheitert. Das Flugplan-Panel öffnet deshalb den Standardbrowser; gleiches ist für VDGS umstellbar.
+- Die Abschnitte im OFP werden aus dem Text erkannt (Überschriften in Großbuchstaben). Je nach SimBrief-Layout kann ein Abschnitt fehlen; dann bleiben die Seitenumbrüche als Sprungziele.
 - ATC-Anzeige erfasst Positionen, die mit dem ICAO-Code des Platzes beginnen (z. B. `EDDF_TWR`); Center-Positionen werden nicht angezeigt.
 - Ob eine eingebettete Seite funktioniert, hängt vom jeweiligen Anbieter ab (Login, Änderungen an der Seite).
 

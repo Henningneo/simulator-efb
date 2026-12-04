@@ -1,11 +1,6 @@
-/* Lufthansa-Anmutung: ruhig, viel Weißraum, dünne Überschriften, gelbe Akzente */
+/* Lufthansa-Anmutung: dunkles Blau, Glas-Flächen, dünne Überschriften, gelbe Akzente */
 body[data-theme="lufthansa"] .brand-title { font-weight: 300; font-size: 21px; letter-spacing: 0.02em; }
 body[data-theme="lufthansa"] .card h2 { font-weight: 400; font-size: 19px; }
-body[data-theme="lufthansa"] .card.accent { border-top: 0; border-left: 4px solid #FFAD00; }
-body[data-theme="lufthansa"] .btn { border-radius: 2px; text-transform: none; }
-body[data-theme="lufthansa"] .btn.secondary { border-color: #05164D; color: #05164D; }
-body[data-theme="lufthansa"] .page-head .btn.secondary { background: rgba(255,255,255,0.95); }
-body[data-theme="lufthansa"] .nav-item { border-radius: 2px; }
-body[data-theme="lufthansa"] .nav-item.active { box-shadow: inset 4px 0 0 #05164D; }
+body[data-theme="lufthansa"] .card.accent { border-top: 0; border-left: 3px solid #FFAD00; }
 body[data-theme="lufthansa"] .flightinfo { font-weight: 300; font-size: 19px; letter-spacing: 0.02em; }
 body[data-theme="lufthansa"] .panel-toolbar { border-bottom: 2px solid #FFAD00; }

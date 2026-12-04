@@ -51,7 +51,7 @@ export default {
       if (!s.vatsimPrefile) return ctx.toast('Der OFP enthält keinen VATSIM-Prefile-Link. Flug in SimBrief neu erzeugen.', true);
       if (external) ctx.api.openExternal(s.vatsimPrefile);
       else ctx.openInPanel('vatsim-fp', s.vatsimPrefile);
-      ctx.toast('Formular ist ausgefüllt. Bitte prüfen und auf myVATSIM „File Flight Plan“ drücken.');
+      ctx.toast((external || (ctx.settings.panels || []).some(p => p.id === 'vatsim-fp' && p.openMode === 'external') ? 'Im Browser geöffnet. ' : '') + 'Formular ist ausgefüllt. Bitte prüfen und auf myVATSIM „File Flight Plan“ drücken.');
     };
     page.querySelector('[data-a=file-sb]').addEventListener('click', () => fileSimbrief(false));
     page.querySelector('[data-a=file-sb-ext]').addEventListener('click', () => fileSimbrief(true));

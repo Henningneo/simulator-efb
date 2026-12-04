@@ -1,34 +1,31 @@
 {
-  "name": "A320 Family – Normal Checklist",
+  "name": "A319/A320/A321 – Normal Checklist (C3, Oct 2025)",
   "aircraft": "A320",
-  "disclaimer": "Aufbau und Punkte angelehnt an die Airbus Normal Checklist der A318/A319/A320/A321 (aktuelle Fassung mit LINE-UP, ECAM-Memo-Prüfung und SECURING THE AIRCRAFT). Airlines haben eigene Varianten. Nur für die Flugsimulation, nicht für den realen Flugbetrieb.",
+  "version": "C3-2025-10",
+  "disclaimer": "Nach der Normal Checklist C3 (Oct 2025) von AviationLads. Nur für die Flugsimulation. ___ = Wert ansagen.",
   "sections": [
     {
-      "title": "COCKPIT PREP",
+      "title": "COCKPIT PREPARATION",
       "items": [
         {
           "c": "GEAR PINS & COVERS",
           "r": "REMOVED"
         },
         {
+          "c": "FUEL QUANTITY",
+          "r": "___ KG / BALANCED"
+        },
+        {
           "c": "SIGNS",
-          "r": "ON/AUTO"
+          "r": "ON / AUTO"
         },
         {
           "c": "ADIRS",
           "r": "NAV"
         },
         {
-          "c": "FUEL QUANTITY",
-          "r": "___ KG"
-        },
-        {
-          "c": "TO DATA",
-          "r": "SET"
-        },
-        {
           "c": "BARO REF",
-          "r": "___ (BOTH)"
+          "r": "___ SET"
         }
       ]
     },
@@ -44,7 +41,7 @@
           "r": "___ (BOTH)"
         },
         {
-          "c": "WINDOWS / DOORS",
+          "c": "WINDOWS",
           "r": "CLOSED (BOTH)"
         },
         {
@@ -66,11 +63,11 @@
         },
         {
           "c": "PITCH TRIM",
-          "r": "___ %"
+          "r": "___ % SET"
         },
         {
           "c": "RUDDER TRIM",
-          "r": "ZERO"
+          "r": "NEUTRAL"
         }
       ]
     },
@@ -78,38 +75,37 @@
       "title": "TAXI",
       "items": [
         {
-          "c": "FLIGHT CONTROLS",
+          "c": "FLIGHT CONTROL",
           "r": "CHECKED (BOTH)"
-        },
-        {
-          "c": "FLT INST",
-          "r": "CHECKED (BOTH)"
-        },
-        {
-          "c": "BRIEFING",
-          "r": "CONFIRMED"
         },
         {
           "c": "FLAP SETTING",
           "r": "CONF ___ (BOTH)"
         },
         {
-          "c": "V1, VR, V2 / FLX TEMP",
-          "r": "___ (BOTH)"
+          "c": "RADAR & PRED W/S",
+          "r": "ON & AUTO"
         },
         {
-          "c": "ATC",
-          "r": "SET"
+          "c": "ENG MODE SEL",
+          "r": "___"
         },
         {
           "c": "ECAM MEMO",
-          "r": "TO NO BLUE",
-          "n": "AUTO BRK MAX · SIGNS ON · CABIN READY · SPLRS ARM · FLAPS TO · TO CONFIG NORMAL"
+          "r": "T.O NO BLUE",
+          "memo": [
+            "AUTO BRK MAX",
+            "SIGNS ON",
+            "CABIN READY",
+            "SPLRS ARM",
+            "FLAPS T.O",
+            "T.O CONFIG NORM"
+          ]
         }
       ]
     },
     {
-      "title": "LINE-UP",
+      "title": "LINE UP",
       "items": [
         {
           "c": "T.O RWY",
@@ -117,7 +113,7 @@
         },
         {
           "c": "TCAS",
-          "r": "TA OR TA/RA"
+          "r": "TA/RA"
         },
         {
           "c": "PACK 1 & 2",
@@ -126,52 +122,22 @@
       ]
     },
     {
-      "title": "AFTER TAKEOFF / CLIMB",
-      "items": [
-        {
-          "c": "LDG GEAR",
-          "r": "UP"
-        },
-        {
-          "c": "FLAPS",
-          "r": "RETRACTED"
-        },
-        {
-          "c": "PACKS",
-          "r": "ON"
-        },
-        {
-          "c": "BARO REF",
-          "r": "___ (BOTH)",
-          "n": "Beim Durchsteigen der Transition Altitude"
-        }
-      ]
-    },
-    {
       "title": "APPROACH",
       "items": [
         {
-          "c": "BRIEFING",
-          "r": "CONFIRMED"
-        },
-        {
-          "c": "ECAM STATUS",
-          "r": "CHECKED"
+          "c": "BARO REF",
+          "r": "___ (BOTH)"
         },
         {
           "c": "SEAT BELTS",
           "r": "ON"
         },
         {
-          "c": "BARO REF",
-          "r": "___ (BOTH)"
-        },
-        {
           "c": "MINIMUM",
-          "r": "___ (BOTH)"
+          "r": "___"
         },
         {
-          "c": "AUTO BRAKE",
+          "c": "AUTO BRK",
           "r": "___"
         },
         {
@@ -186,7 +152,13 @@
         {
           "c": "ECAM MEMO",
           "r": "LDG NO BLUE",
-          "n": "LDG GEAR DN · SIGNS ON · CABIN READY · SPLRS ARM · FLAPS SET"
+          "memo": [
+            "LDG GEAR DN",
+            "SIGNS ON",
+            "CABIN READY",
+            "SPLRS ARM",
+            "FLAPS SET"
+          ]
         }
       ]
     },
@@ -194,23 +166,7 @@
       "title": "AFTER LANDING",
       "items": [
         {
-          "c": "FLAPS",
-          "r": "RETRACTED"
-        },
-        {
-          "c": "SPOILERS",
-          "r": "DISARMED"
-        },
-        {
-          "c": "APU",
-          "r": "START"
-        },
-        {
-          "c": "RADAR",
-          "r": "OFF"
-        },
-        {
-          "c": "PRED W/S",
+          "c": "RADAR & PRED W/S",
           "r": "OFF"
         }
       ]
@@ -219,28 +175,20 @@
       "title": "PARKING",
       "items": [
         {
-          "c": "APU BLEED",
-          "r": "ON"
+          "c": "PARKING BRAKE OR CHOCKS",
+          "r": "SET"
         },
         {
           "c": "ENGINES",
           "r": "OFF"
         },
         {
-          "c": "SEAT BELTS",
+          "c": "WING LIGHTS",
           "r": "OFF"
-        },
-        {
-          "c": "EXT LT",
-          "r": "___"
         },
         {
           "c": "FUEL PUMPS",
           "r": "OFF"
-        },
-        {
-          "c": "PARK BRK & CHOCKS",
-          "r": "___"
         }
       ]
     },
@@ -264,6 +212,77 @@
           "r": "OFF"
         }
       ]
+    },
+    {
+      "title": "<< DEPARTURE CHANGE >>",
+      "items": [
+        {
+          "c": "RWY & SID",
+          "r": "___"
+        },
+        {
+          "c": "FLAP SETTING",
+          "r": "CONF ___ (BOTH)"
+        },
+        {
+          "c": "T.O SPEEDS & THRUST",
+          "r": "___ (BOTH)"
+        },
+        {
+          "c": "FCU ALT",
+          "r": "___"
+        }
+      ],
+      "style": "alt"
+    },
+    {
+      "title": "SINGLE ENGINE AFTER START",
+      "items": [
+        {
+          "c": "BRAKE ACCU PRESSURE",
+          "r": "CHECK"
+        },
+        {
+          "c": "Y ELEC PUMP",
+          "r": "ON"
+        },
+        {
+          "c": "APU BLEED",
+          "r": "ON"
+        },
+        {
+          "c": "APU",
+          "r": "ON"
+        }
+      ],
+      "style": "alt",
+      "notes": [
+        "ECAM status delay until the start of the second engine.",
+        "Delay the flight control check until all engines are started.",
+        "Arm the autobrake after the flight control check."
+      ]
+    },
+    {
+      "title": "SINGLE ENGINE TAXI IN",
+      "items": [
+        {
+          "c": "APU",
+          "r": "AVAIL"
+        },
+        {
+          "c": "APU BLEED",
+          "r": "ON"
+        },
+        {
+          "c": "ENGINE 2",
+          "r": "SHUTDOWN"
+        },
+        {
+          "c": "Y ELEC PUMP",
+          "r": "ON"
+        }
+      ],
+      "style": "alt"
     }
   ]
 }
