@@ -350,7 +350,7 @@ export default {
           <h2>Keine Startbahnanalyse im OFP</h2>
           <p>SimBrief rechnet Takeoff- und Landing-Performance (TLR), wenn beim Planen <b>Runway Analysis</b> eingeschaltet ist
           (SimBrief Dispatch › New Flight › Option „Runway Analysis“). Danach den Flug erzeugen und hier „OFP neu laden“.</p>
-          <p class="hint">Für eine Rechnung mit geänderten Werten: in SimBrief Dispatch das Menü „Performance & Tools“ nutzen (Button „SimBrief öffnen“), oder hier „Eigene Näherung“.</p>
+          <p class="hint">Für eine Rechnung mit geänderten Werten: in SimBrief Dispatch das Menü „Performance & Tools“ nutzen (Button „SimBrief öffnen“), oder hier unter „Performance“ selbst rechnen.</p>
         </div>`}
         ${html ? '<p class="hint perf-disclaimer">Werte aus der SimBrief-Startbahnanalyse zum Zeitpunkt der OFP-Erstellung. Bei geändertem Wetter oder Gewicht in SimBrief neu rechnen. Nur für die Flugsimulation.</p>' : ''}`;
       body.querySelector('[data-a=sb-open]').addEventListener('click', () => ctx.navigate('panel:simbrief'));
