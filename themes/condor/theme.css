@@ -1,16 +1,45 @@
-/* Condor-Anmutung: warme dunkle Flächen, runde Formen, Streifen als Markenelement */
+/* Condor-Anmutung (seit 2022): Streifen wie auf dem Rumpf, runde Formen, warmes Anthrazit, Strandbeige */
+body[data-theme="condor"] {
+  --stripes: repeating-linear-gradient(180deg, var(--stripe) 0 3px, transparent 3px 6px);
+  --stripes-h: repeating-linear-gradient(90deg, var(--stripe) 0 3px, transparent 3px 7px);
+}
+
+/* Kopfzeile: dunkel, darunter ein Streifenband wie auf dem Flugzeug */
 body[data-theme="condor"] .topbar { border-bottom: 0; }
 body[data-theme="condor"] .topbar::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 4px;
-  background: linear-gradient(90deg,
-    #FFC800 0 20%, #E4343E 20% 40%, #0E8FD3 40% 60%, #3EA64A 60% 80%, #F3E7D3 80% 100%);
-  z-index: 2;
+  content: ""; position: absolute; left: 0; right: 0; bottom: -15px; height: 15px; z-index: 2; pointer-events: none;
+  background: var(--stripes);
 }
-body[data-theme="condor"] .brand-title { font-weight: 800; font-size: 21px; letter-spacing: -0.01em; }
-body[data-theme="condor"] .card.accent { border-top: 4px solid #FFC800; }
-body[data-theme="condor"] .grid > .card.accent:nth-child(5n+2) { border-top-color: #E4343E; }
-body[data-theme="condor"] .grid > .card.accent:nth-child(5n+3) { border-top-color: #0E8FD3; }
-body[data-theme="condor"] .grid > .card.accent:nth-child(5n+4) { border-top-color: #3EA64A; }
-body[data-theme="condor"] .grid > .card.accent:nth-child(5n+5) { border-top-color: #E8D5B0; }
+body[data-theme="condor"] .brand-title { font-family: var(--font-head); font-weight: 700; font-size: 26px; letter-spacing: -0.02em; text-transform: lowercase; }
+body[data-theme="condor"] .brand-title::first-letter { text-transform: uppercase; }
+body[data-theme="condor"] .brand-sub { color: var(--stripe); letter-spacing: 0.16em; }
+body[data-theme="condor"] .sidenav { padding-top: 22px; }
+body[data-theme="condor"] .content .page { padding-top: 30px; }
+
+/* Navigation: aktive Seite als Streifen-Pille */
+body[data-theme="condor"] .nav-item { border-radius: 999px; }
+body[data-theme="condor"] .nav-item.active { box-shadow: none; background: var(--stripe); color: var(--nav-active-text); }
+body[data-theme="condor"] .nav-item.active .nav-ic { background: rgba(0, 0, 0, 0.12); color: var(--nav-active-text); }
+body[data-theme="condor"] .nav-ic { border-radius: 50%; }
+
+/* Seitentitel mit kurzem Streifenmotiv */
+body[data-theme="condor"] .page-head h1 { position: relative; padding-left: 22px; }
+body[data-theme="condor"] .page-head h1::before {
+  content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 12px; height: 26px; border-radius: 3px;
+  background: var(--stripes);
+}
+
+/* Karten: runde Ecken, Streifenkante oben bei hervorgehobenen Karten */
+body[data-theme="condor"] .card.accent, body[data-theme="condor"] .ofp-hero { border-top: 0; position: relative; overflow: hidden; }
+body[data-theme="condor"] .card.accent::before, body[data-theme="condor"] .ofp-hero::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 9px; background: var(--stripes);
+}
+body[data-theme="condor"] .ofp-hero { background: linear-gradient(135deg, rgba(var(--stripe-rgb), 0.16) 0%, var(--surface) 55%); padding-top: 26px; }
+body[data-theme="condor"] .card.accent { padding-top: 24px; }
+
+/* Knöpfe rund wie auf condor.com */
 body[data-theme="condor"] .btn { border-radius: 999px; padding-left: 18px; padding-right: 18px; }
 body[data-theme="condor"] .btn.small { padding-left: 14px; padding-right: 14px; }
+body[data-theme="condor"] .seg, body[data-theme="condor"] .seg-btn { border-radius: 999px; }
+body[data-theme="condor"] .quick-ic, body[data-theme="condor"] .chip-ic, body[data-theme="condor"] .wx-mini-ic { border-radius: 50%; }
+body[data-theme="condor"] .badge { border-radius: 999px; }

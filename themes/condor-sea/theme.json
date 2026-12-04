@@ -1,0 +1,14 @@
+{
+  "extends": "condor",
+  "name": "Condor Sea",
+  "order": 4,
+  "vars": {
+    "--stripe": "#1E9BD7",
+    "--stripe-rgb": "30, 155, 215",
+    "--accent": "#1E9BD7",
+    "--accent-text": "#FFFFFF",
+    "--nav-active-bg": "#1E9BD7",
+    "--nav-active-text": "#FFFFFF",
+    "--bg-css": "linear-gradient(180deg, rgba(28,26,23,0) 0%, #1C1A17 46%), repeating-linear-gradient(180deg, rgba(30, 155, 215,0.10) 0 12px, transparent 12px 26px), linear-gradient(160deg, #1C1A17 0%, #211E1A 55%, #29241E 100%)"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "extends": "condor",
+  "name": "Condor Beach",
+  "order": 6,
+  "vars": {
+    "--stripe": "#E8D3A9",
+    "--stripe-rgb": "232, 211, 169",
+    "--accent": "#E8D3A9",
+    "--accent-text": "#1D1D1B",
+    "--nav-active-bg": "#E8D3A9",
+    "--nav-active-text": "#1D1D1B",
+    "--bg-css": "linear-gradient(180deg, rgba(28,26,23,0) 0%, #1C1A17 46%), repeating-linear-gradient(180deg, rgba(232, 211, 169,0.10) 0 12px, transparent 12px 26px), linear-gradient(160deg, #1C1A17 0%, #211E1A 55%, #29241E 100%)"
+  }
+}

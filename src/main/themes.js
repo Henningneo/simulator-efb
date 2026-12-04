@@ -50,6 +50,18 @@ function loadThemes(appRoot, userRoot) {
     };
   }
 
+  // Eingebaute Varianten (z. B. Condor-Farben) erben von ihrem Basis-Theme
+  for (const t of Object.values(themes)) {
+    const parent = t.extends && themes[t.extends];
+    if (!parent || parent === t) continue;
+    Object.assign(t, {
+      ...parent, ...t,
+      vars: { ...(parent.vars || {}), ...(t.vars || {}) },
+      baseTheme: parent.baseTheme,
+      cssUrl: t.cssUrl || parent.cssUrl
+    });
+  }
+
   for (const id of listDirs(userDir)) {
     if (id.startsWith('_')) continue;
     const dir = path.join(userDir, id);

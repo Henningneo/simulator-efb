@@ -1,0 +1,14 @@
+{
+  "extends": "condor",
+  "name": "Condor Island",
+  "order": 5,
+  "vars": {
+    "--stripe": "#3EA64A",
+    "--stripe-rgb": "62, 166, 74",
+    "--accent": "#3EA64A",
+    "--accent-text": "#FFFFFF",
+    "--nav-active-bg": "#3EA64A",
+    "--nav-active-text": "#FFFFFF",
+    "--bg-css": "linear-gradient(180deg, rgba(28,26,23,0) 0%, #1C1A17 46%), repeating-linear-gradient(180deg, rgba(62, 166, 74,0.10) 0 12px, transparent 12px 26px), linear-gradient(160deg, #1C1A17 0%, #211E1A 55%, #29241E 100%)"
+  }
+}

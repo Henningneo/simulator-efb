@@ -1,0 +1,14 @@
+{
+  "extends": "condor",
+  "name": "Condor Passion",
+  "order": 3,
+  "vars": {
+    "--stripe": "#E4343E",
+    "--stripe-rgb": "228, 52, 62",
+    "--accent": "#E4343E",
+    "--accent-text": "#FFFFFF",
+    "--nav-active-bg": "#E4343E",
+    "--nav-active-text": "#FFFFFF",
+    "--bg-css": "linear-gradient(180deg, rgba(28,26,23,0) 0%, #1C1A17 46%), repeating-linear-gradient(180deg, rgba(228, 52, 62,0.10) 0 12px, transparent 12px 26px), linear-gradient(160deg, #1C1A17 0%, #211E1A 55%, #29241E 100%)"
+  }
+}
