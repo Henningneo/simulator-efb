@@ -489,9 +489,12 @@ svg.tlr-bar .mk.tod { stroke: #f2c200; } svg.tlr-bar .t.tod { fill: #f2c200; }
 /* OFP als Dokumentansicht (Aufbau wie ein Flugzeug-EFB: Dokument mittig, „Auf dieser Seite“ rechts) */
 .docv { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 24px; align-items: start; }
 .docv-src { font-size: 14px; color: var(--text-muted); }
-.docv-title { font-family: var(--font-mono); font-size: 18px; font-weight: 700; letter-spacing: .06em; margin: 2px 0 10px; }
+.docv-title { font-family: var(--font-mono); font-size: 18px; font-weight: 700; letter-spacing: .06em; margin: 2px 0 0; }
+.docv-bar { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
 .docv-box { position: relative; background: rgba(10, 13, 20, 0.72); border: 1px solid var(--border); border-radius: var(--radius-sm); }
-.docv-scroll { height: calc(100vh - 250px); min-height: 360px; overflow: auto; padding: 14px 18px 60px; }
+.docv-box { height: calc(100vh - 250px); display: flex; }
+.docv-scroll { flex: 1; min-height: 0; overflow: auto; padding: 14px 18px 24px; }
+.docv-content { width: max-content; }
 .docv-content, .docv-content * { font-family: Consolas, 'Courier New', monospace !important; font-size: calc(14px * var(--ofp-zoom, 1)) !important;
   line-height: 1.5 !important; color: #e4e7ec !important; background: transparent !important; }
 .docv-content pre { margin: 0; white-space: pre; }
@@ -499,9 +502,10 @@ svg.tlr-bar .mk.tod { stroke: #f2c200; } svg.tlr-bar .t.tod { fill: #f2c200; }
 .docv-content img { max-width: 100%; filter: invert(.88) hue-rotate(180deg); }
 .docv-content a { text-decoration: underline; cursor: pointer; }
 .docv-break { height: 0; border-top: 1px dashed rgba(255,255,255,.18); margin: 18px 0; }
-.docv-zoom { position: absolute; right: 14px; bottom: 12px; display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,.8);
-  border-radius: 8px; padding: 4px 8px; color: #fff; font-size: 13px; }
-.docv-zoom button { background: none; border: 0; color: #fff; font-size: 18px; line-height: 1; cursor: pointer; padding: 0 4px; }
+.docv-zoom { display: flex; align-items: center; gap: 6px; background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 4px 8px; color: var(--surface-text); font-size: 13px; }
+.docv-zoom span { min-width: 44px; text-align: center; font-family: var(--font-mono); }
+.docv-zoom button { background: none; border: 0; color: inherit; font-size: 18px; line-height: 1; cursor: pointer; padding: 0 4px; }
 .docv-toc { position: sticky; top: 0; display: flex; flex-direction: column; gap: 2px; padding-top: 4px; }
 .docv-toc-title { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 8px; }
 .docv-link { color: var(--text-muted); text-decoration: none; padding: 4px 0; font-size: 14px; }
@@ -528,3 +532,4 @@ svg.tlr-bar .mk.tod { stroke: #f2c200; } svg.tlr-bar .t.tod { fill: #f2c200; }
 .fuel-tbl tr.sum td { border-top: 1px solid var(--border); font-weight: 700; }
 .fuel-tbl tr.total td { border-top: 2px solid var(--accent); font-weight: 800; font-size: 17px; color: var(--accent); padding-top: 6px; }
 .fuel-tbl tr.muted td { color: var(--text-muted); }
+.docv-zoom button[data-z="0"] { font-size: 13px; border-left: 1px solid var(--border); padding-left: 8px; margin-left: 2px; }

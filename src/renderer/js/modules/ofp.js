@@ -113,12 +113,17 @@ export default {
   icon: 'ofp',
   group: 'EFB',
   mount(page, ctx) {
+    let resizeObs = null;
+    let fitNow = () => {};
+    window.addEventListener('resize', () => fitNow());
 
     const render = () => {
       const s = ofpSummary(ctx.ofp);
       const sb = ctx.settings.simbrief || {};
       const who = sb.userid ? `Pilot-ID ${esc(sb.userid)}` : sb.username ? `Username ${esc(sb.username)}` : 'nicht eingerichtet';
       const zoom = Number(localStorage.getItem(LS_ZOOM)) || 100;
+      if (resizeObs) { resizeObs.disconnect(); resizeObs = null; }
+      fitNow = () => {};
 
       const head = `
         <div class="page-head">
@@ -162,11 +167,12 @@ export default {
       page.innerHTML = `${head}
         <div class="docv">
           <div class="docv-main">
-            <div class="docv-src">SimBrief</div>
-            <div class="docv-title">OFP</div>
+            <div class="docv-bar">
+              <div><div class="docv-src">SimBrief</div><div class="docv-title">OFP</div></div>
+              <div class="docv-zoom"><button data-z="-1" title="Verkleinern">−</button><span data-r="zoom">${zoom}%</span><button data-z="1" title="Vergrößern">+</button><button data-z="0" title="100 % = Seitenbreite">Breite</button></div>
+            </div>
             <div class="docv-box">
-              <div class="docv-scroll"><div class="docv-content" style="--ofp-zoom:${zoom / 100}"><span class="ofp-anchor" data-sec="head"></span></div></div>
-              <div class="docv-zoom"><button data-z="-1" title="Verkleinern">−</button><span data-r="zoom">${zoom}%</span><button data-z="1" title="Vergrößern">+</button></div>
+              <div class="docv-scroll"><div class="docv-content"><span class="ofp-anchor" data-sec="head"></span></div></div>
             </div>
           </div>
           <aside class="docv-toc">
@@ -203,12 +209,32 @@ export default {
       scroller.addEventListener('scroll', onScroll, { passive: true });
       onScroll();
 
+      // 100 % = der breiteste OFP-Text füllt den Rahmen genau aus
+      const fit = () => {
+        const box = page.querySelector('.docv-box');
+        if (!box || !box.offsetParent) return;
+        box.style.height = Math.max(320, window.innerHeight - box.getBoundingClientRect().top - 20) + 'px';
+        content.style.setProperty('--ofp-zoom', 1);
+        const natural = content.scrollWidth;
+        const cs = getComputedStyle(scroller);
+        const avail = scroller.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2;
+        const base = natural > 0 ? Math.min(2.5, Math.max(0.5, avail / natural)) : 1;
+        const z = (Number(localStorage.getItem(LS_ZOOM)) || 100) / 100;
+        content.style.setProperty('--ofp-zoom', (base * z).toFixed(4));
+        page.querySelector('[data-r=zoom]').textContent = Math.round(z * 100) + '%';
+        onScroll();
+      };
       page.querySelectorAll('[data-z]').forEach(b => b.addEventListener('click', () => {
-        const v = Math.min(160, Math.max(60, (Number(localStorage.getItem(LS_ZOOM)) || 100) + Number(b.dataset.z) * 10));
+        const d = Number(b.dataset.z);
+        const v = d === 0 ? 100 : Math.min(200, Math.max(50, (Number(localStorage.getItem(LS_ZOOM)) || 100) + d * 10));
         localStorage.setItem(LS_ZOOM, v);
-        content.style.setProperty('--ofp-zoom', v / 100);
-        page.querySelector('[data-r=zoom]').textContent = v + '%';
+        fit();
       }));
+      if (resizeObs) resizeObs.disconnect();
+      resizeObs = new ResizeObserver(() => fit());
+      resizeObs.observe(scroller);
+      fitNow = fit;
+      requestAnimationFrame(fit);
     };
 
     const bindHead = s => {
@@ -233,6 +259,7 @@ export default {
     ctx.on('ofp', render);
     ctx.on('settings', render);
     render();
+    return { onShow: () => requestAnimationFrame(() => fitNow()) };
   }
 };
 
