@@ -71,6 +71,7 @@ const DEFAULTS = {
   vatsim: { cid: '', callsign: '' },
   weather: { source: 'vatsim', metarTafKey: '' },
   aircraft: { type: 'A320' },
+  perf: { fenixUrl: '' },
   alwaysOnTop: false,
   zoom: 1,
   panels: DEFAULT_PANELS,
@@ -175,6 +176,7 @@ function load() {
     vatsim: { ...DEFAULTS.vatsim, ...(data.vatsim || {}) },
     weather: { ...DEFAULTS.weather, ...(data.weather || {}) },
     aircraft: { ...DEFAULTS.aircraft, ...(data.aircraft || {}) },
+    perf: { ...DEFAULTS.perf, ...(data.perf || {}) },
     panels: mergePanels(data.panels)
   };
 }

@@ -306,7 +306,8 @@ export default {
   icon: 'calc',
   group: 'EFB',
   mount(page, ctx) {
-    let mode = localStorage.getItem('efb.calc.mode3') || 'perf';
+    let mode = localStorage.getItem('efb.calc.mode4') || 'fenix';
+    let fenixPage = localStorage.getItem('efb.calc.fenixPage') || 'depperf';
     let perfTab = localStorage.getItem('efb.calc.perfTab') || 'to';
     const inputs = loadInputs();
     const saveInputs = () => localStorage.setItem(LS_PERF, JSON.stringify(inputs));
@@ -318,7 +319,8 @@ export default {
         <div class="page-head">
           <h1>Rechner</h1>
           <div class="seg">
-            <button class="seg-btn ${mode === 'perf' ? 'active' : ''}" data-mode="perf">Performance</button>
+            <button class="seg-btn ${mode === 'fenix' ? 'active' : ''}" data-mode="fenix">Fenix-Performance</button>
+            <button class="seg-btn ${mode === 'perf' ? 'active' : ''}" data-mode="perf">Eigene Rechnung</button>
             <button class="seg-btn ${mode === 'sb' ? 'active' : ''}" data-mode="sb">SimBrief-TLR (OFP)</button>
             <button class="seg-btn ${mode === 'conv' ? 'active' : ''}" data-mode="conv">Umrechnung</button>
           </div>
@@ -326,13 +328,69 @@ export default {
         <div data-r="body"></div>`;
       page.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {
         mode = b.dataset.mode;
-        localStorage.setItem('efb.calc.mode3', mode);
+        localStorage.setItem('efb.calc.mode4', mode);
         render();
       }));
       const body = page.querySelector('[data-r=body]');
       if (mode === 'conv') renderConv(body);
+      else if (mode === 'fenix') renderFenix(body);
       else if (mode === 'sb') renderSb(body);
       else renderPerf(body);
+    };
+
+    // ----- Fenix-EFB-Performance (Departure/Arrival) eingebettet -----
+    // Adresse: eigene Einstellung, sonst die des Panels „Fenix EFB“
+    const fenixBase = () => {
+      const own = ctx.settings.perf && ctx.settings.perf.fenixUrl;
+      const panel = (ctx.settings.panels || []).find(p => p.id === 'fenix');
+      const raw = own || (panel && panel.url) || 'http://localhost:8083';
+      try { return new URL(raw).origin; } catch (_) { return 'http://localhost:8083'; }
+    };
+    const renderFenix = body => {
+      const base = fenixBase();
+      const url = `${base}/#/efb/${fenixPage}`;
+      body.innerHTML = `
+        <div class="row perf-tools" style="margin-bottom:10px;align-items:center">
+          <div class="seg">
+            <button class="seg-btn ${fenixPage === 'depperf' ? 'active' : ''}" data-fp="depperf">Departure</button>
+            <button class="seg-btn ${fenixPage === 'arrperf' ? 'active' : ''}" data-fp="arrperf">Arrival</button>
+          </div>
+          <label class="hint" style="display:flex;align-items:center;gap:8px">Fenix-EFB-Adresse
+            <input class="input" data-r="fx-url" value="${esc(base)}" style="width:230px" placeholder="http://192.168.x.x:8083"></label>
+          <button class="btn secondary small" data-a="fx-save">Übernehmen</button>
+          <span class="grow"></span>
+          <button class="btn secondary small" data-a="fx-reload">Neu laden</button>
+          <button class="btn secondary small" data-a="fx-ext">Im Browser</button>
+        </div>
+        <div class="fx-frame"><webview partition="persist:efb-panels" src="${esc(url)}"></webview>
+          <div class="panel-msg" data-r="fx-msg" hidden></div></div>`;
+      const wv = body.querySelector('webview');
+      const msg = body.querySelector('[data-r=fx-msg]');
+      wv.addEventListener('did-fail-load', e => {
+        if (!e.isMainFrame || e.errorCode === -3) return;
+        msg.hidden = false;
+        msg.innerHTML = `<h2>Fenix-EFB nicht erreichbar</h2><p class="mono">${esc(url)}<br>${esc(e.errorDescription || '')}</p>
+          <p>Das Fenix-EFB läuft nur, solange der Fenix A320 im Simulator geladen ist. Läuft der Sim auf einem anderen PC, oben dessen IP-Adresse mit Port 8083 eintragen.</p>
+          <button class="btn" data-a="fx-retry">Erneut versuchen</button>`;
+        msg.querySelector('[data-a=fx-retry]').addEventListener('click', () => { msg.hidden = true; wv.reload(); });
+      });
+      wv.addEventListener('did-start-loading', () => (msg.hidden = true));
+      body.querySelectorAll('[data-fp]').forEach(b => b.addEventListener('click', () => {
+        fenixPage = b.dataset.fp;
+        localStorage.setItem('efb.calc.fenixPage', fenixPage);
+        body.querySelectorAll('[data-fp]').forEach(x => x.classList.toggle('active', x === b));
+        const next = `${fenixBase()}/#/efb/${fenixPage}`;
+        try { wv.loadURL(next); } catch (_) { wv.src = next; }
+      }));
+      body.querySelector('[data-a=fx-save]').addEventListener('click', async () => {
+        let v = body.querySelector('[data-r=fx-url]').value.trim();
+        if (v && !/^https?:\/\//i.test(v)) v = 'http://' + v;
+        try { if (v) v = new URL(v).origin; } catch (_) { return ctx.toast('Ungültige Adresse.', true); }
+        await ctx.saveSettings({ perf: { ...(ctx.settings.perf || {}), fenixUrl: v } });
+        renderFenix(body);
+      });
+      body.querySelector('[data-a=fx-reload]').addEventListener('click', () => { try { wv.reload(); } catch (_) { /* noch nicht bereit */ } });
+      body.querySelector('[data-a=fx-ext]').addEventListener('click', () => ctx.api.openExternal(`${fenixBase()}/#/efb/${fenixPage}`));
     };
 
     // ----- SimBrief-Performance (TLR aus dem OFP) -----
