@@ -222,6 +222,13 @@ function startClock() {
   setInterval(tick, 1000);
 }
 
+function setupSettingsButton() {
+  const b = $('#btn-settings');
+  if (!b) return;
+  b.innerHTML = icon('settings');
+  b.addEventListener('click', () => navigate('settings'));
+}
+
 function setupPin() {
   const b = $('#btn-pin');
   b.innerHTML = icon('pin');
@@ -253,6 +260,7 @@ async function init() {
   });
 
   setupPin();
+  setupSettingsButton();
   renderFlightInfo();
   startClock();
   rebuildNav();
