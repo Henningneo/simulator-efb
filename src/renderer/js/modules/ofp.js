@@ -1,11 +1,10 @@
-// OFP-Seite: Original-OFP von SimBrief als A4-Dokument mit Sprung-Seitenleiste
+// OFP-Seite: Original-OFP von SimBrief als Dokumentansicht mit „Auf dieser Seite“-Leiste
 
 import { esc, errMsg } from '../util.js';
 import { ofpSummary } from './ofp-util.js';
 import { icon } from '../icons.js';
 
-const LS_PAPER = 'efb.ofp.paper';
-const LS_SIZE = 'efb.ofp.fontSize';
+const LS_ZOOM = 'efb.ofp.zoom';
 
 // Abschnitts-Erkennung im OFP-Text. Jede Kategorie wird beim ersten Treffer verankert.
 // Die Muster prüfen nur Zeilen in Großbuchstaben, die mit dem Schlüsselwort beginnen.
@@ -20,6 +19,9 @@ const KINDS = [
   ['perf', 'Performance', /^(TAKE ?-?OFF PERF(ORMANCE)?|T\/O PERF|LANDING PERF(ORMANCE)?|RUNWAY ANALYSIS|TLR)\b/],
   ['wx', 'Weather', /^(WEATHER|WX\b|AIRPORT W(EATHER|X)|DEPARTURE W(EATHER|X)|METAR\b|TAF\b|SIGMET)/],
   ['notam', 'NOTAM', /^((COMPANY |AIRPORT |FIR |ENROUTE )?NOTAMS?)\b/],
+  ['dispatch', 'Dispatch Information', /^(DISPATCH(ER)? (INFORMATION|INFO|RELEASE|REMARKS|NOTES)|DISPATCH RELEASE)\b/],
+  ['crew', 'Crew Information', /^(CREW( INFORMATION| LIST| BRIEFING)?)\b/],
+  ['raim', 'RAIM', /^((GPS )?RAIM)\b/],
   ['atc', 'ATC Flight Plan', /^(\(FPL-|ATC FLIGHT ?PLAN|ICAO FLIGHT ?PLAN|ATC FPL)/]
 ];
 // Allgemeine Überschriften wie "[ OFP ]" oder "---- DISPATCH NOTES ----"
@@ -41,7 +43,7 @@ function sanitize(html) {
     const st = (n.getAttribute('style') || '').toLowerCase();
     if (/page-break-(after|before)\s*:\s*always|break-(after|before)\s*:\s*page/.test(st)) {
       const br = doc.createElement('div');
-      br.className = 'a4-break';
+      br.className = 'docv-break';
       if (/before/.test(st)) n.before(br); else n.after(br);
       if (!n.textContent.trim() && !n.querySelector('img,table')) n.remove();
     }
@@ -111,24 +113,16 @@ export default {
   icon: 'ofp',
   group: 'EFB',
   mount(page, ctx) {
-    let onScroll = null;
 
     const render = () => {
-      if (onScroll) { page.removeEventListener('scroll', onScroll); onScroll = null; }
       const s = ofpSummary(ctx.ofp);
       const sb = ctx.settings.simbrief || {};
       const who = sb.userid ? `Pilot-ID ${esc(sb.userid)}` : sb.username ? `Username ${esc(sb.username)}` : 'nicht eingerichtet';
-      const paper = localStorage.getItem(LS_PAPER) || 'light';
-      const size = Number(localStorage.getItem(LS_SIZE)) || 13;
+      const zoom = Number(localStorage.getItem(LS_ZOOM)) || 100;
 
       const head = `
         <div class="page-head">
           <h1>OFP ${s ? `<span class="muted" style="font-weight:400">${esc(s.callsign || '')} ${esc(s.origin.icao_code || '')}–${esc(s.destination.icao_code || '')}</span>` : ''}</h1>
-          ${s ? `<div class="seg" data-r="paper">
-              <button data-paper="light" class="seg-btn ${paper === 'light' ? 'active' : ''}">Papier hell</button>
-              <button data-paper="dark" class="seg-btn ${paper === 'dark' ? 'active' : ''}">dunkel</button></div>
-            <button class="btn secondary small" data-a="smaller" title="Schrift kleiner">A−</button>
-            <button class="btn secondary small" data-a="bigger" title="Schrift größer">A+</button>` : ''}
           ${s && s.pdfUrl ? `<button class="btn secondary small" data-a="pdf">PDF</button>` : ''}
           ${s && s.vatsimPrefile ? `<button class="btn secondary small" data-a="prefile">Auf VATSIM filen</button>` : ''}
           <button class="btn" data-a="load">Neuesten OFP laden</button>
@@ -155,7 +149,7 @@ export default {
       const secs = anchorSections(root);
       // Fallback: Blattgrenzen als Abschnitte
       if (secs.length < 2) {
-        root.querySelectorAll('.a4-break').forEach((b, i) => {
+        root.querySelectorAll('.docv-break').forEach((b, i) => {
           const a = root.ownerDocument.createElement('span');
           a.className = 'ofp-anchor';
           a.dataset.sec = 'p' + (i + 2);
@@ -166,17 +160,22 @@ export default {
       const toc = [{ id: 'head', label: 'Head OFP' }, ...secs];
 
       page.innerHTML = `${head}
-        <div class="ofp-layout">
-          <aside class="ofp-toc">
-            <div class="ofp-toc-title">Abschnitte</div>
-            ${toc.map(x => `<a href="#" class="ofp-toc-link" data-sec="${esc(x.id)}">${esc(x.label)}</a>`).join('')}
-            <div class="ofp-toc-foot">Generiert<br>${s.generated ? esc(s.generated.toISOString().replace('T', ' ').slice(0, 16)) + ' UTC' : '–'}</div>
-          </aside>
-          <div class="a4-desk">
-            <div class="a4-paper ${paper}" style="--ofp-size:${size}px"><span class="ofp-anchor" data-sec="head"></span><div class="a4-content"></div></div>
+        <div class="docv">
+          <div class="docv-main">
+            <div class="docv-src">SimBrief</div>
+            <div class="docv-title">OFP</div>
+            <div class="docv-box">
+              <div class="docv-scroll"><div class="docv-content" style="--ofp-zoom:${zoom / 100}"><span class="ofp-anchor" data-sec="head"></span></div></div>
+              <div class="docv-zoom"><button data-z="-1" title="Verkleinern">−</button><span data-r="zoom">${zoom}%</span><button data-z="1" title="Vergrößern">+</button></div>
+            </div>
           </div>
+          <aside class="docv-toc">
+            <div class="docv-toc-title">Auf dieser Seite</div>
+            ${toc.map(x => `<a href="#" class="docv-link" data-sec="${esc(x.id)}">${esc(x.id === 'head' ? 'OFP' : x.label)}</a>`).join('')}
+            <div class="docv-toc-foot">Generiert ${s.generated ? esc(s.generated.toISOString().replace('T', ' ').slice(0, 16)) + ' UTC' : '–'}</div>
+          </aside>
         </div>`;
-      const content = page.querySelector('.a4-content');
+      const content = page.querySelector('.docv-content');
       while (root.firstChild) content.appendChild(root.firstChild);
       content.querySelectorAll('a[href]').forEach(a => a.addEventListener('click', ev => {
         ev.preventDefault();
@@ -184,67 +183,39 @@ export default {
         if (/^https?:/i.test(href)) ctx.api.openExternal(href);
       }));
       bindHead(s);
-      layoutSheets();
 
-      const links = [...page.querySelectorAll('.ofp-toc-link')];
+      const scroller = page.querySelector('.docv-scroll');
+      const links = [...page.querySelectorAll('.docv-link')];
       const anchors = [...page.querySelectorAll('.ofp-anchor')];
-      const topOf = el => el.getBoundingClientRect().top - page.getBoundingClientRect().top + page.scrollTop;
+      const topOf = el => el.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
       links.forEach(a => a.addEventListener('click', ev => {
         ev.preventDefault();
         const t = anchors.find(x => x.dataset.sec === a.dataset.sec);
-        if (t) page.scrollTo({ top: Math.max(0, topOf(t) - 16), behavior: 'smooth' });
+        if (t) scroller.scrollTo({ top: Math.max(0, topOf(t) - 8), behavior: 'smooth' });
       }));
       const setActive = id => links.forEach(a => a.classList.toggle('active', a.dataset.sec === id));
-      onScroll = () => {
-        const y = page.scrollTop + 120;
+      const onScroll = () => {
+        const y = scroller.scrollTop + 40;
         let cur = 'head';
         for (const a of anchors) if (topOf(a) <= y) cur = a.dataset.sec;
         setActive(cur);
       };
-      page.addEventListener('scroll', onScroll, { passive: true });
+      scroller.addEventListener('scroll', onScroll, { passive: true });
       onScroll();
+
+      page.querySelectorAll('[data-z]').forEach(b => b.addEventListener('click', () => {
+        const v = Math.min(160, Math.max(60, (Number(localStorage.getItem(LS_ZOOM)) || 100) + Number(b.dataset.z) * 10));
+        localStorage.setItem(LS_ZOOM, v);
+        content.style.setProperty('--ofp-zoom', v / 100);
+        page.querySelector('[data-r=zoom]').textContent = v + '%';
+      }));
     };
 
     const bindHead = s => {
       page.querySelector('[data-a=load]').addEventListener('click', load);
       page.querySelector('[data-a=pdf]')?.addEventListener('click', () => ctx.api.openExternal(s.pdfUrl));
       page.querySelector('[data-a=prefile]')?.addEventListener('click', () => ctx.openInPanel('vatsim-fp', s.vatsimPrefile));
-      page.querySelectorAll('[data-paper]').forEach(b => b.addEventListener('click', () => {
-        localStorage.setItem(LS_PAPER, b.dataset.paper);
-        render();
-      }));
-      const resize = d => {
-        const v = Math.min(18, Math.max(10, (Number(localStorage.getItem(LS_SIZE)) || 13) + d));
-        localStorage.setItem(LS_SIZE, v);
-        page.querySelector('.a4-paper')?.style.setProperty('--ofp-size', v + 'px');
-        layoutSheets();
-      };
-      page.querySelector('[data-a=smaller]')?.addEventListener('click', () => resize(-1));
-      page.querySelector('[data-a=bigger]')?.addEventListener('click', () => resize(1));
     };
-
-    // Jedes Blatt mindestens so hoch wie A4 hochkant (297 mm bei 210 mm Breite).
-    // Die Blattgrenzen kommen aus den Seitenumbrüchen des SimBrief-OFP.
-    const layoutSheets = () => {
-      const paper = page.querySelector('.a4-paper');
-      if (!paper || !paper.offsetWidth) return;
-      const mm = paper.offsetWidth / 210;
-      const sheetH = 297 * mm;
-      const gapMargin = 14 * mm;
-      const breaks = [...paper.querySelectorAll('.a4-break')];
-      breaks.forEach(b => (b.style.marginTop = gapMargin + 'px'));
-      paper.style.paddingBottom = '';
-      let segStart = paper.getBoundingClientRect().top;
-      for (const b of breaks) {
-        const r = b.getBoundingClientRect();
-        const h = r.top - segStart; // Blatt reicht bis zur Lücke
-        if (h < sheetH) b.style.marginTop = gapMargin + (sheetH - h) + 'px';
-        segStart = b.getBoundingClientRect().bottom;
-      }
-      const end = paper.getBoundingClientRect().bottom;
-      if (end - segStart < sheetH) paper.style.paddingBottom = 16 * mm + (sheetH - (end - segStart)) + 'px';
-    };
-    new ResizeObserver(() => layoutSheets()).observe(page);
 
     const load = async () => {
       const st = page.querySelector('[data-r=status]');
