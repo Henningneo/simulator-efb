@@ -9,6 +9,8 @@ const settings = require('./settings');
 const services = require('./services');
 const { loadThemes } = require('./themes');
 const { loadChecklists } = require('./checklists');
+const webserver = require('./webserver');
+const crypto = require('crypto');
 
 const APP_ROOT = path.join(__dirname, '..', '..');
 const RENDERER_ROOT = path.join(APP_ROOT, 'src', 'renderer');
@@ -130,12 +132,71 @@ app.on('web-contents-created', (_e, contents) => {
   }
 });
 
+// ---------- Webapp im Heimnetz ----------
+const newToken = () => crypto.randomBytes(12).toString('base64url');
+
+function themesForWeb() {
+  const list = loadThemes(APP_ROOT, settings.ensureUserDir());
+  return JSON.parse(JSON.stringify(list).replace(/app:\/\/efb\//g, '/'));
+}
+
+const webApi = {
+  getSettings: () => settings.load(),
+  setSettings: patch => {
+    const p = { ...(patch || {}) };
+    delete p.web; // Webapp-Freigabe nur am PC ändern
+    delete p.alwaysOnTop; delete p.zoom; delete p.windowBounds; delete p.windowMaximized;
+    return settings.save(p);
+  },
+  resetPanels: () => settings.save({ panels: settings.DEFAULT_PANELS }),
+  listThemes: () => themesForWeb(),
+  listChecklists: () => loadChecklists(APP_ROOT, settings.ensureUserDir()),
+  simbriefLatest: args => services.simbriefLatest(args || {}),
+  weather: (ids, opts) => {
+    const w = settings.load().weather || {};
+    return services.weather(ids, { source: w.source, ...(opts || {}), apiKey: w.metarTafKey });
+  },
+  vatsimLookup: args => services.vatsimLookup(args || {}),
+  appInfo: () => ({ version: app.getVersion(), electron: process.versions.electron, userDir: settings.userDir(), web: true })
+};
+
+async function applyWeb() {
+  const w = settings.load().web || {};
+  if (!w.enabled) return webserver.stop();
+  if (!w.token) settings.save({ web: { ...w, token: newToken() } });
+  const port = Math.min(65535, Math.max(1024, Number(w.port) || 8095));
+  return webserver.start(port, {
+    rendererRoot: RENDERER_ROOT,
+    themesRoot: path.join(APP_ROOT, 'themes'),
+    userDir: () => settings.ensureUserDir(),
+    token: () => (settings.load().web || {}).token,
+    api: webApi
+  });
+}
+
+function webInfo() {
+  const w = settings.load().web || {};
+  const i = webserver.info();
+  return {
+    ...i,
+    enabled: !!w.enabled,
+    urls: i.running ? i.addresses.map(a => `http://${a}:${i.port}/?key=${encodeURIComponent(w.token)}`) : []
+  };
+}
+
 function registerIpc() {
   ipcMain.handle('settings:get', () => settings.load());
   ipcMain.handle('settings:set', (_e, patch) => {
     const next = settings.save(patch || {});
     if (win && patch && typeof patch.alwaysOnTop === 'boolean') win.setAlwaysOnTop(patch.alwaysOnTop);
+    if (patch && patch.web) return applyWeb().then(() => settings.load());
     return next;
+  });
+  ipcMain.handle('web:info', () => webInfo());
+  ipcMain.handle('web:newToken', async () => {
+    settings.save({ web: { ...settings.load().web, token: newToken() } });
+    await applyWeb();
+    return webInfo();
   });
   ipcMain.handle('settings:resetPanels', () => settings.save({ panels: settings.DEFAULT_PANELS }));
 
@@ -204,6 +265,7 @@ if (!gotLock) {
     const panelSession = session.fromPartition(PANEL_PARTITION);
     panelSession.setUserAgent(app.userAgentFallback.replace(/\s(Electron|SimEFB|sim-efb)\/\S+/gi, ''));
     createWindow();
+    applyWeb().catch(e => console.error('Webapp:', e));
   });
 
   app.on('window-all-closed', () => app.quit());

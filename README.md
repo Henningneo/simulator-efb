@@ -46,10 +46,24 @@ Unter **Releases** im GitHub-Repo liegt zu jeder Version `SimEFB Setup <Version>
 ### Selbst als Windows-Programm bauen (.exe)
 
 **`build.bat`** doppelklicken (oder `npm run dist` in der Eingabeaufforderung im Projektordner). Ergebnis im Ordner `dist`:
-- `SimEFB Setup 0.3.1.exe` – Installer mit Startmenü- und Desktop-Verknüpfung
-- `SimEFB-0.3.1-portable.exe` – läuft ohne Installation
+- `SimEFB Setup 0.3.2.exe` – Installer mit Startmenü- und Desktop-Verknüpfung
+- `SimEFB-0.3.2-portable.exe` – läuft ohne Installation
 
 Hinweis: Die EXE ist nicht signiert. Windows SmartScreen zeigt beim ersten Start eine Warnung; über „Weitere Informationen → Trotzdem ausführen“ starten. Ein eigenes Programmsymbol kann als `build/icon.ico` (256×256) abgelegt werden.
+
+## Webapp im Heimnetz (Tablet, Handy, zweiter PC)
+
+Die Desktop-App kann das EFB zusätzlich im Heimnetz bereitstellen:
+
+1. In der App unter **Einstellungen → Webapp im Heimnetz** „EFB im Heimnetz freigeben“ einschalten (Port Standard 8095).
+2. Beim ersten Mal fragt die Windows-Firewall: Zugriff in **privaten Netzwerken** zulassen.
+3. Den angezeigten Link (mit Zugangsschlüssel) auf dem Tablet im Browser öffnen. Danach merkt sich der Browser die Anmeldung. Über „Zum Startbildschirm hinzufügen“ lässt sich eine Verknüpfung anlegen.
+
+Hinweise:
+- Die App muss auf dem PC laufen; Einstellungen, Checklisten und SimBrief-/Wetterabrufe kommen vom PC. OFP und Checklisten-Fortschritt speichert jedes Gerät für sich.
+- Panels mit `localhost` (z. B. Fenix-EFB) werden auf dem Tablet automatisch auf die Adresse des PCs umgestellt.
+- Eingebettete Fremdseiten laufen im Browser als iframe. Seiten, die das Einbetten verbieten (z. B. myVATSIM, SimBrief), bleiben leer; dafür gibt es „In neuem Tab öffnen“.
+- Zugriff nur aus dem lokalen Netz und nur mit Schlüssel. „Neuen Link erzeugen“ macht alte Links ungültig. Unverschlüsseltes HTTP, daher nur im eigenen WLAN nutzen.
 
 ## Erste Einrichtung
 

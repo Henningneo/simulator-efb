@@ -1,0 +1,13 @@
+{
+  "name": "SimEFB",
+  "short_name": "SimEFB",
+  "description": "Electronic Flight Bag für den Flugsimulator",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#111418",
+  "theme_color": "#111418",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

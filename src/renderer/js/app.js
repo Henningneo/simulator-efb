@@ -58,7 +58,7 @@ const ctx = {
       return;
     }
     navigate(id);
-    const wv = mounted.get(id)?.page.querySelector('webview');
+    const wv = mounted.get(id)?.page.querySelector('webview, iframe.web-frame');
     if (!wv) return;
     const go = () => wv.loadURL(url).catch(() => {});
     // Webview braucht nach dem Erzeugen einen Moment bis dom-ready
@@ -254,6 +254,7 @@ function setupSettingsButton() {
 
 function setupPin() {
   const b = $('#btn-pin');
+  if (api.isWeb) { b.hidden = true; return; }
   b.innerHTML = icon('pin');
   const update = () => b.classList.toggle('active', !!ctx.settings.alwaysOnTop);
   update();
@@ -289,7 +290,13 @@ async function init() {
   rebuildNav();
   navigate(ctx.settings.lastPage || 'dashboard');
 
-  api.setZoom(ctx.settings.zoom || 1);
+  if (!api.isWeb) api.setZoom(ctx.settings.zoom || 1);
+  else {
+    document.body.classList.add('web');
+    // Neues Gerät: OFP direkt vom PC holen
+    const sb = ctx.settings.simbrief || {};
+    if (!ctx.ofp && (sb.username || sb.userid)) ctx.loadOfp().catch(() => {});
+  }
 }
 
 init().catch(e => {

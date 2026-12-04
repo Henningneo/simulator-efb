@@ -2,6 +2,7 @@
 
 import { esc } from '../util.js';
 import { icon } from '../icons.js';
+import { createFrame, isWeb, resolveUrl } from '../frame.js';
 
 export const PANEL_ICONS = {
   fenix: 'plane',
@@ -35,7 +36,7 @@ export function createPanelModule(cfg) {
           <button class="icon-btn" data-a="forward" title="Vor">${icon('forward')}</button>
           <button class="icon-btn" data-a="reload" title="Neu laden">${icon('reload')}</button>
           <button class="icon-btn" data-a="home" title="Startseite des Panels">${icon('homeSmall')}</button>
-          <span class="url" data-r="url">${esc(cfg.url || '')}</span>
+          <span class="url" data-r="url">${esc(resolveUrl(cfg.url || ''))}</span>
           <button class="icon-btn" data-a="zoomOut" title="Verkleinern">${icon('zoomOut')}</button>
           <button class="icon-btn" data-a="zoomIn" title="Vergrößern">${icon('zoomIn')}</button>
           <button class="icon-btn" data-a="external" title="Im Standardbrowser öffnen">${icon('external')}</button>
@@ -78,7 +79,7 @@ export function createPanelModule(cfg) {
               <button class="btn" data-a="ext-open">${icon('external')} Im Standardbrowser öffnen</button>
               <button class="btn secondary" data-a="embed">Trotzdem hier laden</button>
             </div>`, false);
-          body.querySelector('[data-a=ext-open]').addEventListener('click', () => ctx.api.openExternal(cfg.url));
+          body.querySelector('[data-a=ext-open]').addEventListener('click', () => ctx.api.openExternal(resolveUrl(cfg.url)));
           body.querySelector('[data-a=embed]').addEventListener('click', () => {
             forceEmbed = true;
             body.querySelector('.panel-msg')?.remove();
@@ -86,13 +87,19 @@ export function createPanelModule(cfg) {
           });
           return;
         }
-        wv = document.createElement('webview');
-        wv.setAttribute('partition', 'persist:efb-panels');
-        wv.setAttribute('allowpopups', '');
-        wv.setAttribute('src', cfg.url);
+        wv = createFrame(cfg.url);
         body.appendChild(wv);
+        if (isWeb) {
+          // Im Browser sind Ladefehler und Einbettungssperren fremder Seiten nicht erkennbar: Hinweis anbieten
+          const tip = document.createElement('div');
+          tip.className = 'web-frame-tip';
+          tip.innerHTML = `Seite bleibt leer? Manche Seiten erlauben keine Einbettung. <button class="btn small secondary" data-a="tip-ext">In neuem Tab öffnen</button> <button class="icon-btn" data-a="tip-close" title="Ausblenden">×</button>`;
+          body.appendChild(tip);
+          tip.querySelector('[data-a=tip-ext]').addEventListener('click', () => ctx.api.openExternal(resolveUrl(cfg.url)));
+          tip.querySelector('[data-a=tip-close]').addEventListener('click', () => tip.remove());
+        }
 
-        wv.addEventListener('did-navigate', e => (urlLabel.textContent = e.url));
+        wv.addEventListener('did-navigate', e => (urlLabel.textContent = e.url || (e.detail && e.detail.url) || urlLabel.textContent));
         wv.addEventListener('did-navigate-in-page', e => e.isMainFrame && (urlLabel.textContent = e.url));
         wv.addEventListener('did-start-loading', () => (failed = false));
         wv.addEventListener('did-finish-load', () => {
@@ -134,7 +141,7 @@ export function createPanelModule(cfg) {
         const b = e.target.closest('[data-a]');
         if (!b) return;
         const a = b.dataset.a;
-        if (a === 'external') return ctx.api.openExternal(urlLabel.textContent || cfg.url);
+        if (a === 'external') return ctx.api.openExternal(resolveUrl(urlLabel.textContent || cfg.url));
         if (!wv) return;
         try {
         if (a === 'back' && wv.canGoBack()) wv.goBack();

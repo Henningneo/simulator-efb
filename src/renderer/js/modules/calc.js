@@ -1,6 +1,7 @@
 // Rechner: Performance (Start/Landung, A320-Familie) und Umrechnungen
 
 import { esc, asArray as asArr } from '../util.js';
+import { createFrame, resolveUrl } from '../frame.js';
 import { icon } from '../icons.js';
 import { ofpSummary } from './ofp-util.js';
 import { parseMetar } from './metar.js';
@@ -335,10 +336,11 @@ export default {
           <button class="btn secondary small" data-a="fx-reload">Neu laden</button>
           <button class="btn secondary small" data-a="fx-ext">Im Browser</button>
         </div>
-        <div class="fx-frame"><webview partition="persist:efb-panels" src="${esc(url)}"></webview>
+        <div class="fx-frame">
           <div class="panel-msg" data-r="fx-msg" hidden></div></div>`;
-      const wv = body.querySelector('webview');
+      const wv = createFrame(url);
       const msg = body.querySelector('[data-r=fx-msg]');
+      body.querySelector('.fx-frame').prepend(wv);
       wv.addEventListener('did-fail-load', e => {
         if (!e.isMainFrame || e.errorCode === -3) return;
         msg.hidden = false;
@@ -363,7 +365,7 @@ export default {
         renderFenix(body);
       });
       body.querySelector('[data-a=fx-reload]').addEventListener('click', () => { try { wv.reload(); } catch (_) { /* noch nicht bereit */ } });
-      body.querySelector('[data-a=fx-ext]').addEventListener('click', () => ctx.api.openExternal(`${fenixBase()}/#/efb/${fenixPage}`));
+      body.querySelector('[data-a=fx-ext]').addEventListener('click', () => ctx.api.openExternal(resolveUrl(`${fenixBase()}/#/efb/${fenixPage}`)));
     };
 
     // ----- SimBrief-Performance (TLR aus dem OFP) -----

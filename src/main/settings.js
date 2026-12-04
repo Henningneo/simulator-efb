@@ -73,6 +73,7 @@ const DEFAULTS = {
   aircraft: { type: 'A320' },
   perf: { fenixUrl: '' },
   pinnedNav: [],
+  web: { enabled: false, port: 8095, token: '' },
   alwaysOnTop: false,
   zoom: 1,
   panels: DEFAULT_PANELS,
@@ -178,6 +179,7 @@ function load() {
     weather: { ...DEFAULTS.weather, ...(data.weather || {}) },
     aircraft: { ...DEFAULTS.aircraft, ...(data.aircraft || {}) },
     perf: { ...DEFAULTS.perf, ...(data.perf || {}) },
+    web: { ...DEFAULTS.web, ...(data.web || {}) },
     panels: mergePanels(data.panels)
   };
 }

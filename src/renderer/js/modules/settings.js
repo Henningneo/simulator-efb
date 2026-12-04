@@ -58,14 +58,14 @@ export default {
               <label class="field">Theme
                 <select class="input" data-k="theme">${ctx.themes.map(t => `<option value="${esc(t.id)}" ${t.id === s.theme ? 'selected' : ''}>${esc(t.name)}${t.source === 'user' ? ' (eigenes)' : ''}</option>`).join('')}</select>
               </label>
-              <label class="field">Skalierung der Oberfläche
+              <label class="field desktop-only">Skalierung der Oberfläche
                 <select class="input" data-k="zoom">${[0.8, 0.9, 1, 1.1, 1.25, 1.5].map(z => `<option value="${z}" ${Number(s.zoom || 1) === z ? 'selected' : ''}>${Math.round(z * 100)} %</option>`).join('')}</select>
               </label>
-              <label class="field" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" data-k="ontop" ${s.alwaysOnTop ? 'checked' : ''}> Fenster immer im Vordergrund</label>
+              <label class="field desktop-only" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" data-k="ontop" ${s.alwaysOnTop ? 'checked' : ''}> Fenster immer im Vordergrund</label>
             </div>
-            <p class="hint">Eigene Hintergründe und Logos: Ordner <span class="mono">${esc(info.userDir || '')}\\themes\\&lt;theme-id&gt;</span>, Dateien <span class="mono">background.jpg</span> bzw. <span class="mono">logo.png</span>.</p>
+            <p class="hint desktop-only">Eigene Hintergründe und Logos: Ordner <span class="mono">${esc(info.userDir || '')}\\themes\\&lt;theme-id&gt;</span>, Dateien <span class="mono">background.jpg</span> bzw. <span class="mono">logo.png</span>.</p>
             <div class="row">
-              <button class="btn secondary small" data-a="open-themes">Theme-Ordner öffnen</button>
+              <button class="btn secondary small desktop-only" data-a="open-themes">Theme-Ordner öffnen</button>
               <button class="btn secondary small" data-a="reload-themes">Themes neu laden</button>
             </div>
           </div>
@@ -73,14 +73,22 @@ export default {
             <h2>Info</h2>
             <dl class="kv">
               <dt>Version</dt><dd>${esc(info.version || '')}</dd>
-              <dt>Electron</dt><dd>${esc(info.electron || '')}</dd>
-              <dt>Nutzerordner</dt><dd class="mono" style="white-space:normal">${esc(info.userDir || '')}</dd>
+              ${info.electron ? `<dt>Electron</dt><dd>${esc(info.electron)}</dd>` : ''}
+              ${info.web ? '<dt>Modus</dt><dd>Webapp (Daten von der SimEFB-App auf dem PC)</dd>' : ''}
+              ${info.web ? '' : `<dt>Nutzerordner</dt><dd class="mono" style="white-space:normal">${esc(info.userDir || '')}</dd>`}
             </dl>
-            <div class="row" style="margin-top:10px">
+            <div class="row desktop-only" style="margin-top:10px">
               <button class="btn secondary small" data-a="open-user">Nutzerordner öffnen</button>
               <button class="btn danger small" data-a="clear-session">Web-Logins löschen</button>
             </div>
-            <p class="hint">„Web-Logins löschen“ meldet dich in allen eingebetteten Seiten (VATSIM, MSFS Planner, ELEVATEX …) ab.</p>
+            <p class="hint desktop-only">„Web-Logins löschen“ meldet dich in allen eingebetteten Seiten (VATSIM, MSFS Planner, ELEVATEX …) ab.</p>
+          </div>
+          <div class="card accent desktop-only" data-r="webcard">
+            <h2>Webapp im Heimnetz</h2>
+            <label class="field" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" data-k="web-on" ${s.web && s.web.enabled ? 'checked' : ''}> EFB im Heimnetz freigeben (Tablet, Handy, zweiter PC)</label>
+            <label class="field" style="max-width:160px">Port<input type="number" data-k="web-port" min="1024" max="65535" value="${esc((s.web && s.web.port) || 8095)}"></label>
+            <div data-r="web-status" class="hint">…</div>
+            <p class="hint">Den Link im Browser des Tablets öffnen (gleiches WLAN), danach geht es ohne Link weiter. Die App muss auf dem PC laufen. Beim ersten Einschalten fragt die Windows-Firewall: „Private Netzwerke“ zulassen.</p>
           </div>
         </div>
 
@@ -160,6 +168,33 @@ export default {
         await ctx.saveSettings({ alwaysOnTop: e.target.checked });
         document.getElementById('btn-pin').classList.toggle('active', e.target.checked);
       });
+
+      // Webapp im Heimnetz
+      const renderWeb = async () => {
+        const box = page.querySelector('[data-r=web-status]');
+        if (!box || !ctx.api.webInfo) return;
+        const i = await ctx.api.webInfo().catch(() => null);
+        if (!i) { box.textContent = ''; return; }
+        if (!i.enabled) { box.textContent = 'Aus.'; return; }
+        if (i.error) { box.innerHTML = `<span style="color:var(--danger,#e55)">Fehler: ${esc(i.error)}</span>`; return; }
+        if (!i.urls.length) { box.textContent = 'Läuft, aber keine Netzwerkadresse gefunden (WLAN/LAN verbunden?).'; return; }
+        box.innerHTML = `<div class="web-urls">${i.urls.map(u => `<div class="web-url"><span class="mono" title="${esc(u)}">${esc(u)}</span><button class="btn secondary small" data-copy="${esc(u)}">Kopieren</button></div>`).join('')}</div>
+          <button class="btn secondary small" data-a="web-token">Neuen Link erzeugen</button> <span class="hint">(alte Links und angemeldete Geräte werden ungültig)</span>`;
+        box.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+          try { await navigator.clipboard.writeText(b.dataset.copy); ctx.toast('Link kopiert.'); } catch (_) { ctx.toast('Kopieren nicht möglich.', true); }
+        }));
+        box.querySelector('[data-a=web-token]')?.addEventListener('click', async () => { await ctx.api.webNewToken(); renderWeb(); });
+      };
+      const saveWeb = async () => {
+        const port = Math.min(65535, Math.max(1024, Number(val('web-port').value) || 8095));
+        await ctx.saveSettings({ web: { ...(ctx.settings.web || {}), enabled: val('web-on').checked, port } });
+        renderWeb();
+      };
+      if (!ctx.api.isWeb && val('web-on')) {
+        val('web-on').addEventListener('change', saveWeb);
+        val('web-port').addEventListener('change', saveWeb);
+        renderWeb();
+      }
 
       const act = (name, fn) => page.querySelector(`[data-a="${name}"]`).addEventListener('click', fn);
       act('open-themes', () => ctx.api.openUserFolder('themes'));
