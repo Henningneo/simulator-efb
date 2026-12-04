@@ -514,3 +514,17 @@ svg.tlr-bar .mk.tod { stroke: #f2c200; } svg.tlr-bar .t.tod { fill: #f2c200; }
 .panel-body:has(.panel-msg:only-child) { background: transparent; }
 .panel-msg .card, .panel-msg > h2 { color: var(--surface-text); }
 .btn svg { width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; }
+.sbc { border-left: 4px solid var(--accent); margin-bottom: 14px; }
+.sbc-head { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+.sbc-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.sbc-cell { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 12px; min-width: 70px; display: flex; flex-direction: column; }
+.sbc-cell span { font-size: 11px; color: var(--text-muted); letter-spacing: .08em; }
+.sbc-cell b { font-family: var(--font-mono); font-size: 18px; }
+.fuel-card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.fuel-card-head h3 { margin: 0; flex: 1; }
+.fuel-tbl { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 14px; }
+.fuel-tbl td { padding: 3px 0; }
+.fuel-tbl td.num { text-align: right; }
+.fuel-tbl tr.sum td { border-top: 1px solid var(--border); font-weight: 700; }
+.fuel-tbl tr.total td { border-top: 2px solid var(--accent); font-weight: 800; font-size: 17px; color: var(--accent); padding-top: 6px; }
+.fuel-tbl tr.muted td { color: var(--text-muted); }

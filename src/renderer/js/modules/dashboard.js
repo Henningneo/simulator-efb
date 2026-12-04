@@ -22,7 +22,7 @@ export default {
       const panels = (ctx.settings.panels || []).filter(p => p.enabled !== false);
 
       const flight = s
-        ? heroHtml(s) + `<div class="grid cols-2 stretch">${timelineHtml(s)}${fuelBarHtml(s)}</div>`
+        ? heroHtml(s) + `<div class="grid cols-2" style="align-items:start">${timelineHtml(s)}${fuelBarHtml(s)}</div>`
         : `<div class="card accent"><h2>Kein Flug geladen</h2>
             <p class="muted">Lade deinen neuesten SimBrief-OFP, dann erscheinen hier Flugdaten und Wetter.</p>
             <button class="btn" data-a="load">OFP laden</button></div>`;

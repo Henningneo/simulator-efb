@@ -104,3 +104,35 @@ export function tlrHtml(s) {
   }
   return out.join('');
 }
+
+// Bahn aus der Startbahnanalyse passend zur eingegebenen Piste (sonst geplante Piste)
+export function tlrRunway(s, isTo, rwy) {
+  const part = s && s.tlr && (isTo ? s.tlr.takeoff : s.tlr.landing);
+  if (!part) return null;
+  const rwys = asArray(part.runway);
+  const cond = part.conditions || {};
+  const id = String(rwy || cond.planned_runway || '').toUpperCase();
+  const r = rwys.find(x => String(x.identifier).toUpperCase() === id) || null;
+  if (!r) return null;
+  return { r, cond, part, unit: lengthUnit(rwys), num: n };
+}
+
+// Kompakter Vergleich mit den SimBrief-Werten aus dem OFP
+export function sbCompareHtml(s, isTo, rwy) {
+  const t = tlrRunway(s, isTo, rwy);
+  if (!t) return '';
+  const { r, cond, part } = t;
+  const cell = (l, v) => `<div class="sbc-cell"><span>${l}</span><b>${v}</b></div>`;
+  let cells;
+  if (isTo) {
+    cells = [cell('V1', show(r.speeds_v1)), cell('VR', show(r.speeds_vr)), cell('V2', show(r.speeds_v2)),
+      cell('FLEX', n(r.flex_temperature) ? show(r.flex_temperature) + '°' : '–'), cell('CONF', esc(r.flap_setting || '–')), cell('Schub', esc(r.thrust_setting || '–'))];
+  } else {
+    const wet = /wet/i.test(cond.surface_condition || '');
+    const d = (wet ? part.distance_wet : part.distance_dry) || part.distance_dry || {};
+    cells = [cell('VREF', show(d.speeds_vref)), cell('CONF', esc(d.flap_setting || cond.flap_setting || '–')), cell('Bremse', esc(d.brake_setting || '–')),
+      cell('Strecke', show(d.actual_distance, t.unit)), cell('Faktorisiert', show(d.factored_distance, t.unit))];
+  }
+  return `<div class="card sbc"><div class="sbc-head">SimBrief (OFP) · ${esc(cond.airport_icao || '')} RWY ${esc(r.identifier)} · ${show(cond.planned_weight, s.unit)}, ${show(cond.temperature)} °C, Wind ${show(cond.wind_direction)}°/${show(cond.wind_speed)} kt</div>
+    <div class="sbc-row">${cells.join('')}</div></div>`;
+}

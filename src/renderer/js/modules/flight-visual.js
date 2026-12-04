@@ -59,16 +59,24 @@ export function timelineHtml(s) {
   </div>`;
 }
 
+// Kraftstoff wie im OFP: Bestandteile, dann Summenzeilen
 export function fuelBarHtml(s) {
   const f = s.fuel, u = s.unit;
-  const parts = [
-    ['Taxi', f.taxi, 'taxi'], ['Trip', f.enroute_burn, 'trip'], ['Cont', f.contingency, 'cont'],
-    ['Altn', f.alternate_burn, 'altn'], ['Final', f.reserve, 'res'], ['Extra', f.extra, 'extra']
-  ].filter(r => Number(r[1]) > 0);
-  if (!parts.length) return '';
-  return `<div class="card">
-    <div class="ofp-fuel-total"><span>Kraftstoff</span><b>${num(f.plan_ramp)} ${u}</b></div>
-    <div class="ofp-fuel-bar">${parts.map(r => `<div class="ofp-fuel-seg ${r[2]}" style="flex:${Number(r[1])}" title="${r[0]}: ${num(r[1])} ${u}"></div>`).join('')}</div>
-    <div class="fuel-legend">${parts.map(r => `<span><i class="ofp-dot ${r[2]}"></i>${r[0]} ${num(r[1])}</span>`).join('')}</div>
+  const has = v => v !== undefined && v !== null && v !== '' && !isNaN(Number(v));
+  const rows = [
+    ['Trip', f.enroute_burn], ['Contingency', f.contingency], ['Alternate', f.alternate_burn],
+    ['Final Reserve', f.reserve], ['ETOPS', Number(f.etops) > 0 ? f.etops : undefined], ['Extra', f.extra]
+  ].filter(r => has(r[1]));
+  const sums = [
+    ['Min. Takeoff Fuel', f.min_takeoff, 'sum'], ['Takeoff Fuel', f.plan_takeoff, 'sum'],
+    ['Taxi', f.taxi, ''], ['Block Fuel', f.plan_ramp, 'total'], ['Landing Fuel (geplant)', f.plan_landing, 'muted']
+  ].filter(r => has(r[1]));
+  if (!rows.length && !sums.length) return '';
+  return `<div class="card fuel-card">
+    <div class="fuel-card-head"><span class="chip-ic">${icon('fuel')}</span><h3>Kraftstoff</h3><span class="muted">${u}</span></div>
+    <table class="fuel-tbl">
+      ${rows.map(r => `<tr><td>${r[0]}</td><td class="num">${num(r[1])}</td></tr>`).join('')}
+      ${sums.map(r => `<tr class="${r[2]}"><td>${r[0]}</td><td class="num">${num(r[1])}</td></tr>`).join('')}
+    </table>
   </div>`;
 }

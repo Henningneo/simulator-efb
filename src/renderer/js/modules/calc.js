@@ -5,7 +5,7 @@ import { ofpSummary } from './ofp-util.js';
 import { parseMetar } from './metar.js';
 import { aircraftById } from './perf-data.js';
 import { calcTakeoff, calcLanding, RWY_CONDITIONS, AUTOBRAKE } from './perf-calc.js';
-import { tlrHtml } from './tlr.js';
+import { tlrHtml, tlrRunway, sbCompareHtml } from './tlr.js';
 
 const f = (v, d = 0) => (isFinite(v) ? Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }) : '–');
 const rad = d => (d * Math.PI) / 180;
@@ -306,7 +306,7 @@ export default {
   icon: 'calc',
   group: 'EFB',
   mount(page, ctx) {
-    let mode = localStorage.getItem('efb.calc.mode2') || 'sb';
+    let mode = localStorage.getItem('efb.calc.mode3') || 'perf';
     let perfTab = localStorage.getItem('efb.calc.perfTab') || 'to';
     const inputs = loadInputs();
     const saveInputs = () => localStorage.setItem(LS_PERF, JSON.stringify(inputs));
@@ -318,15 +318,15 @@ export default {
         <div class="page-head">
           <h1>Rechner</h1>
           <div class="seg">
-            <button class="seg-btn ${mode === 'sb' ? 'active' : ''}" data-mode="sb">SimBrief-Performance</button>
-            <button class="seg-btn ${mode === 'perf' ? 'active' : ''}" data-mode="perf">Eigene Näherung</button>
+            <button class="seg-btn ${mode === 'perf' ? 'active' : ''}" data-mode="perf">Performance</button>
+            <button class="seg-btn ${mode === 'sb' ? 'active' : ''}" data-mode="sb">SimBrief-TLR (OFP)</button>
             <button class="seg-btn ${mode === 'conv' ? 'active' : ''}" data-mode="conv">Umrechnung</button>
           </div>
         </div>
         <div data-r="body"></div>`;
       page.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {
         mode = b.dataset.mode;
-        localStorage.setItem('efb.calc.mode2', mode);
+        localStorage.setItem('efb.calc.mode3', mode);
         render();
       }));
       const body = page.querySelector('[data-r=body]');
@@ -417,6 +417,7 @@ export default {
           <span class="grow"></span>
           <button class="btn secondary small" data-a="from-ofp">Aus OFP</button>
           <button class="btn secondary small" data-a="from-wx">Wetter aus METAR</button>
+          <button class="btn secondary small" data-a="sb-calc" title="SimBrief Dispatch › Performance &amp; Tools">In SimBrief rechnen</button>
         </div>
         <div class="perf-layout">
           <div class="card accent perf-inputs">
@@ -437,7 +438,7 @@ export default {
           </div>
           <div data-r="result" class="perf-result"></div>
         </div>
-        <p class="hint perf-disclaimer">Näherung für die Flugsimulation: eigenes physikalisches Modell nach den Definitionen von CS-25 (V-Speeds, TOD/ASD) und TALPA/EASA (Landestrecke). Die echten Airbus-Leistungsdaten sind nicht öffentlich; Werte können deutlich von Flugzeug-EFBs (z. B. Fenix, FlyByWire) abweichen. Nicht enthalten: Steigflug-/Hindernisgrenzen, Bremsenergie, MEL. Nicht für den realen Flugbetrieb.</p>`;
+        <p class="hint perf-disclaimer">SimBrief bietet für seine Performance-Berechnung keine Schnittstelle an; die Werte hier rechnet SimEFB selbst. Liegt im OFP eine SimBrief-Startbahnanalyse für dieselbe Piste vor, stehen deren Werte oben zum Vergleich. Näherung für die Flugsimulation: eigenes physikalisches Modell nach den Definitionen von CS-25 (V-Speeds, TOD/ASD) und TALPA/EASA (Landestrecke). Die echten Airbus-Leistungsdaten sind nicht öffentlich; Werte können deutlich von Flugzeug-EFBs (z. B. Fenix, FlyByWire) abweichen. Nicht enthalten: Steigflug-/Hindernisgrenzen, Bremsenergie, MEL. Nicht für den realen Flugbetrieb.</p>`;
 
       body.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
         perfTab = b.dataset.tab;
@@ -478,6 +479,7 @@ export default {
         try {
           out.innerHTML = isTo ? toResultHtml({ ...common, tow: n('tow'), tora: n('tora'), toda: n('toda') || 0, asda: n('asda') || 0, conf: v.conf, thrust: v.thrust, packs: v.packs !== false, antiIce: v.antiIce })
             : ldgResultHtml({ ...common, lw: n('lw'), lda: n('lda'), conf: v.conf, autobrake: v.autobrake, reverse: v.reverse !== false, autoland: v.autoland === true, vapp: n('vapp') || 0 });
+          out.innerHTML = sbCompareHtml(ofpSummary(ctx.ofp), isTo, v.rwy) + out.innerHTML;
         } catch (e) {
           out.innerHTML = `<div class="card"><p class="error">Berechnung fehlgeschlagen: ${esc(e.message)}</p></div>`;
         }
@@ -497,10 +499,30 @@ export default {
           v.rwyHdg = hdgFromRwy(apt.plan_rwy);
         }
         if (apt.elevation !== undefined) v.elev = Number(apt.elevation);
+        const tr = tlrRunway(s, isTo, v.rwy);
+        let msg = `Übernommen: Gewicht, Piste und Platzhöhe ${apt.icao_code || ''}.`;
+        if (tr) {
+          const m = x => (x === null ? '' : Math.round(tr.unit === 'ft' ? x * 0.3048 : x));
+          if (isTo) {
+            v.tora = m(tr.num(tr.r.length_tora) ?? tr.num(tr.r.length));
+            v.toda = m(tr.num(tr.r.length_toda));
+            v.asda = m(tr.num(tr.r.length_asda));
+          } else v.lda = m(tr.num(tr.r.length_lda) ?? tr.num(tr.r.length));
+          if (tr.num(tr.r.magnetic_course) !== null) v.rwyHdg = tr.num(tr.r.magnetic_course);
+          if (tr.num(tr.r.elevation) !== null) v.elev = tr.num(tr.r.elevation);
+          if (tr.num(tr.r.gradient) !== null) v.slope = tr.num(tr.r.gradient);
+          const c = tr.cond;
+          if (tr.num(c.temperature) !== null) v.oat = tr.num(c.temperature);
+          if (tr.num(c.altimeter) !== null) v.qnh = tr.num(c.altimeter) < 40 ? Math.round(tr.num(c.altimeter) * 33.8639) : tr.num(c.altimeter);
+          if (tr.num(c.wind_speed) !== null) { v.wdir = tr.num(c.wind_direction) ?? ''; v.wspd = tr.num(c.wind_speed); }
+          msg += ' Pistendaten und Wetter aus der SimBrief-Startbahnanalyse.';
+        } else msg += ' Pistenlänge bitte aus der Karte eintragen (im OFP ist keine Startbahnanalyse).';
         saveInputs();
         renderPerf(body);
-        ctx.toast(`Übernommen: Gewicht, Piste und Platzhöhe ${apt.icao_code || ''}. Pistenlänge bitte aus der Karte eintragen.`);
+        ctx.toast(msg);
       });
+
+      body.querySelector('[data-a=sb-calc]').addEventListener('click', () => ctx.navigate('panel:simbrief'));
 
       body.querySelector('[data-a=from-wx]').addEventListener('click', async () => {
         const s = ofpSummary(ctx.ofp);
