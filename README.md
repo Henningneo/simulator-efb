@@ -39,11 +39,15 @@ Alle Panels lassen sich unter **Einstellungen → Eingebettete Seiten** umbenenn
 2. ZIP entpacken, z. B. nach `C:\SimEFB`.
 3. **`start.bat`** doppelklicken. Beim ersten Start werden die Abhängigkeiten installiert (Internet nötig, ca. 1–2 Minuten), danach startet die App.
 
-### Als Windows-Programm bauen (.exe)
+### Fertiger Installer (GitHub Releases)
+
+Unter **Releases** im GitHub-Repo liegt zu jeder Version `SimEFB Setup <Version>.exe` (Installer) und eine portable EXE. Gebaut wird automatisch per GitHub Actions, sobald ein Tag `v<Version>` gepusht wird (oder manuell über Actions → „Windows-Installer bauen“ → Run workflow).
+
+### Selbst als Windows-Programm bauen (.exe)
 
 **`build.bat`** doppelklicken (oder `npm run dist` in der Eingabeaufforderung im Projektordner). Ergebnis im Ordner `dist`:
-- `SimEFB Setup 0.3.0.exe` – Installer mit Startmenü- und Desktop-Verknüpfung
-- `SimEFB-0.3.0-portable.exe` – läuft ohne Installation
+- `SimEFB Setup 0.3.1.exe` – Installer mit Startmenü- und Desktop-Verknüpfung
+- `SimEFB-0.3.1-portable.exe` – läuft ohne Installation
 
 Hinweis: Die EXE ist nicht signiert. Windows SmartScreen zeigt beim ersten Start eine Warnung; über „Weitere Informationen → Trotzdem ausführen“ starten. Ein eigenes Programmsymbol kann als `build/icon.ico` (256×256) abgelegt werden.
 
