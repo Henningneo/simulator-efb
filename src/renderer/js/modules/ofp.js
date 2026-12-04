@@ -184,6 +184,7 @@ export default {
         if (/^https?:/i.test(href)) ctx.api.openExternal(href);
       }));
       bindHead(s);
+      layoutSheets();
 
       const links = [...page.querySelectorAll('.ofp-toc-link')];
       const anchors = [...page.querySelectorAll('.ofp-anchor')];
@@ -216,10 +217,34 @@ export default {
         const v = Math.min(18, Math.max(10, (Number(localStorage.getItem(LS_SIZE)) || 13) + d));
         localStorage.setItem(LS_SIZE, v);
         page.querySelector('.a4-paper')?.style.setProperty('--ofp-size', v + 'px');
+        layoutSheets();
       };
       page.querySelector('[data-a=smaller]')?.addEventListener('click', () => resize(-1));
       page.querySelector('[data-a=bigger]')?.addEventListener('click', () => resize(1));
     };
+
+    // Jedes Blatt mindestens so hoch wie A4 hochkant (297 mm bei 210 mm Breite).
+    // Die Blattgrenzen kommen aus den Seitenumbrüchen des SimBrief-OFP.
+    const layoutSheets = () => {
+      const paper = page.querySelector('.a4-paper');
+      if (!paper || !paper.offsetWidth) return;
+      const mm = paper.offsetWidth / 210;
+      const sheetH = 297 * mm;
+      const gapMargin = 14 * mm;
+      const breaks = [...paper.querySelectorAll('.a4-break')];
+      breaks.forEach(b => (b.style.marginTop = gapMargin + 'px'));
+      paper.style.paddingBottom = '';
+      let segStart = paper.getBoundingClientRect().top;
+      for (const b of breaks) {
+        const r = b.getBoundingClientRect();
+        const h = r.top - segStart; // Blatt reicht bis zur Lücke
+        if (h < sheetH) b.style.marginTop = gapMargin + (sheetH - h) + 'px';
+        segStart = b.getBoundingClientRect().bottom;
+      }
+      const end = paper.getBoundingClientRect().bottom;
+      if (end - segStart < sheetH) paper.style.paddingBottom = 16 * mm + (sheetH - (end - segStart)) + 'px';
+    };
+    new ResizeObserver(() => layoutSheets()).observe(page);
 
     const load = async () => {
       const st = page.querySelector('[data-r=status]');
