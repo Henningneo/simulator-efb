@@ -656,3 +656,21 @@ body.nav-collapsed .nav-item.active { box-shadow: none; }
   body.nav-collapsed .shell { grid-template-columns: 1fr; }
   body.nav-collapsed .sidenav { display: none; }
 }
+
+/* Panel-Steuerung: statt Kopfzeile eine kleine Lasche oben mittig */
+.panel-ctrl { position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 5; display: flex; flex-direction: column-reverse; align-items: center; pointer-events: none; }
+.panel-ctrl > * { pointer-events: auto; }
+.panel-ctrl-tab {
+  width: 46px; height: 16px; display: grid; place-items: center; padding: 0; cursor: pointer;
+  background: rgba(20, 22, 28, 0.55); color: #fff; border: 0; border-radius: 0 0 10px 10px; opacity: .55; transition: opacity .15s;
+}
+.panel-ctrl-tab svg { width: 14px; height: 14px; transition: transform .15s; }
+.panel-ctrl-tab:hover, .panel-ctrl.open .panel-ctrl-tab { opacity: 1; }
+.panel-ctrl.open .panel-ctrl-tab svg { transform: rotate(180deg); }
+.panel-ctrl-bar {
+  display: none; gap: 6px; padding: 6px 8px; background: rgba(20, 22, 28, 0.92); border-radius: 0 0 12px 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+.panel-ctrl.open .panel-ctrl-bar { display: flex; }
+.panel-ctrl.open .panel-ctrl-tab { border-radius: 0 0 10px 10px; background: rgba(20, 22, 28, 0.92); }
+.panel-ctrl-bar .icon-btn { width: 32px; height: 32px; color: #fff; }

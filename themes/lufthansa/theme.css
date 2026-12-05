@@ -3,4 +3,4 @@ body[data-theme="lufthansa"] .brand-title { font-weight: 300; font-size: 21px; l
 body[data-theme="lufthansa"] .card h2 { font-weight: 400; font-size: 19px; }
 body[data-theme="lufthansa"] .card.accent { border-top: 0; border-left: 3px solid #FFAD00; }
 body[data-theme="lufthansa"] .flightinfo { font-weight: 300; font-size: 19px; letter-spacing: 0.02em; }
-body[data-theme="lufthansa"] .panel-toolbar { border-bottom: 2px solid #FFAD00; }
+

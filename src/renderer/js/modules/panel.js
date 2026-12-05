@@ -30,16 +30,18 @@ export function createPanelModule(cfg) {
     signature: `${cfg.url}|${cfg.name}|${cfg.openMode || ""}`,
     mount(page, ctx) {
       page.innerHTML = `
-        <div class="panel-toolbar">
-          <span class="title">${esc(cfg.name)}</span>
-          <button class="icon-btn" data-a="back" title="Zurück">${icon('back')}</button>
-          <button class="icon-btn" data-a="forward" title="Vor">${icon('forward')}</button>
-          <button class="icon-btn" data-a="reload" title="Neu laden">${icon('reload')}</button>
-          <button class="icon-btn" data-a="home" title="Startseite des Panels">${icon('homeSmall')}</button>
-          <span class="url" data-r="url">${esc(resolveUrl(cfg.url || ''))}</span>
-          <button class="icon-btn" data-a="zoomOut" title="Verkleinern">${icon('zoomOut')}</button>
-          <button class="icon-btn" data-a="zoomIn" title="Vergrößern">${icon('zoomIn')}</button>
-          <button class="icon-btn" data-a="external" title="Im Standardbrowser öffnen">${icon('external')}</button>
+        <div class="panel-ctrl" data-r="ctrl">
+          <button class="panel-ctrl-tab" data-t="toggle" title="Steuerung (Zurück, Neu laden, Zoom …)">${icon('chevronDown')}</button>
+          <div class="panel-ctrl-bar">
+            <button class="icon-btn" data-a="back" title="Zurück">${icon('back')}</button>
+            <button class="icon-btn" data-a="forward" title="Vor">${icon('forward')}</button>
+            <button class="icon-btn" data-a="reload" title="Neu laden">${icon('reload')}</button>
+            <button class="icon-btn" data-a="home" title="Startseite des Panels">${icon('homeSmall')}</button>
+            <button class="icon-btn" data-a="zoomOut" title="Verkleinern">${icon('zoomOut')}</button>
+            <button class="icon-btn" data-a="zoomIn" title="Vergrößern">${icon('zoomIn')}</button>
+            <button class="icon-btn" data-a="external" title="Im Standardbrowser öffnen">${icon('external')}</button>
+            <span class="url" data-r="url" hidden>${esc(resolveUrl(cfg.url || ''))}</span>
+          </div>
         </div>
         <div class="panel-body" data-r="body"></div>`;
 
@@ -137,7 +139,16 @@ export function createPanelModule(cfg) {
         });
       };
 
-      page.querySelector('.panel-toolbar').addEventListener('click', e => {
+      const ctrl = page.querySelector('[data-r=ctrl]');
+      let ctrlTimer = null;
+      const ctrlOpen = on => {
+        ctrl.classList.toggle('open', on);
+        clearTimeout(ctrlTimer);
+        if (on) ctrlTimer = setTimeout(() => ctrl.classList.remove('open'), 6000);
+      };
+      ctrl.querySelector('[data-t=toggle]').addEventListener('click', () => ctrlOpen(!ctrl.classList.contains('open')));
+      ctrl.addEventListener('click', e => { if (e.target.closest('[data-a]')) ctrlOpen(true); });
+      ctrl.addEventListener('click', e => {
         const b = e.target.closest('[data-a]');
         if (!b) return;
         const a = b.dataset.a;
