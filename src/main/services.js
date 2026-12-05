@@ -235,7 +235,7 @@ async function vatsimLookup({ callsign, cid, airports }) {
         .map(c => ({ callsign: c.callsign, frequency: c.frequency, name: c.name, facility: c.facility, text: c.text_atis || [] })),
       atis: (d.atis || [])
         .filter(match)
-        .map(c => ({ callsign: c.callsign, frequency: c.frequency, code: c.atis_code, text: c.text_atis || [] }))
+        .map(c => ({ callsign: c.callsign, frequency: c.frequency, code: c.atis_code, text: c.text_atis || [], updated: c.last_updated, logon: c.logon_time }))
     };
   }
 

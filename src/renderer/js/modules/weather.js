@@ -10,6 +10,22 @@ const SOURCES = [
   ['metartaf', 'metar-taf.com', 'Braucht einen eigenen API-Schlüssel (Einstellungen) und Guthaben: jede Abfrage kostet einen Credit je Flughafen, TAF zusätzlich.']
 ];
 const LS_TAF = 'efb.wx.showTaf';
+const LS_ATIS = 'efb.wx.showAtis';
+
+// ATIS-Buchstabe: aus dem Datenfeld, sonst aus dem Text ("INFORMATION K")
+function atisLetter(a) {
+  if (a.code) return String(a.code).toUpperCase();
+  const m = (a.text || []).join(' ').toUpperCase().match(/\bINFORMATION\s+([A-Z])\b/);
+  return m ? m[1] : '';
+}
+function atisKind(cs) {
+  const m = String(cs || '').toUpperCase().match(/_(D|A)_ATIS$/);
+  return m ? (m[1] === 'D' ? 'Departure' : 'Arrival') : '';
+}
+function hhmm(iso) {
+  const d = iso ? new Date(iso) : null;
+  return d && !isNaN(d) ? `${String(d.getUTCHours()).padStart(2, '0')}${String(d.getUTCMinutes()).padStart(2, '0')}Z` : '';
+}
 
 export default {
   id: 'weather',
@@ -18,11 +34,15 @@ export default {
   group: 'EFB',
   mount(page, ctx) {
     let showTaf = localStorage.getItem(LS_TAF) === '1';
+    let showAtis = localStorage.getItem(LS_ATIS) !== '0';
     let last = null;
 
     page.innerHTML = `
       <div class="page-head">
         <h1>METAR / TAF</h1>
+        <label class="switch" title="VATSIM-ATIS ein- oder ausblenden" style="margin-left:auto">
+          <input type="checkbox" data-r="atis" ${showAtis ? 'checked' : ''}><span class="switch-track"></span><span>VATSIM-ATIS</span>
+        </label>
         <label class="switch" title="TAF ein- oder ausblenden">
           <input type="checkbox" data-r="taf" ${showTaf ? 'checked' : ''}><span class="switch-track"></span><span>TAF anzeigen</span>
         </label>
@@ -60,6 +80,31 @@ export default {
       return [s.origin.icao_code, s.destination.icao_code, s.alternate.icao_code].filter(Boolean).join(' ');
     };
 
+    const atisHtml = id => {
+      if (!last.atis) return '<h3 class="wx-atis-h">VATSIM-ATIS</h3><p class="muted">Lade …</p>';
+      if (last.atis.error) return `<h3 class="wx-atis-h">VATSIM-ATIS</h3><p class="error">${esc(last.atis.error)}</p>`;
+      const list = (last.atis.atc[id] && last.atis.atc[id].atis) || [];
+      if (!list.length) return '<h3 class="wx-atis-h">VATSIM-ATIS</h3><p class="muted">Keine ATIS online.</p>';
+      return list.map(a => {
+        const l = atisLetter(a), kind = atisKind(a.callsign), t = hhmm(a.updated);
+        const text = (a.text || []).join(' ').trim();
+        return `<h3 class="wx-atis-h">VATSIM-ATIS${kind ? ` ${kind}` : ''} ${l ? `<span class="atis-letter">${esc(l)}</span>` : ''}
+            <span class="hint mono" style="margin-left:auto">${esc(a.callsign)} · ${esc(a.frequency || '')}${t ? ` · ${t}` : ''}</span></h3>
+          <p class="pre wx-atis">${text ? esc(text) : '<span class="muted">Kein ATIS-Text.</span>'}</p>`;
+      }).join('');
+    };
+
+    const loadAtis = async ids => {
+      const req = last;
+      try {
+        const r = await ctx.api.vatsimLookup({ airports: Object.keys(req.res.stations).length ? Object.keys(req.res.stations) : ids });
+        req.atis = { atc: (r && r.atc) || {} };
+      } catch (e) {
+        req.atis = { error: 'VATSIM-Daten nicht erreichbar: ' + errMsg(e) };
+      }
+      if (last === req) draw();
+    };
+
     const draw = () => {
       if (!last) return;
       const { res } = last;
@@ -71,8 +116,9 @@ export default {
           ${d.metar.length ? `<p class="pre wx-metar">${esc(d.metar[0])}</p>` : '<p class="muted">Kein METAR verfügbar.</p>'}
           ${d.metar.length > 1 ? `<details class="wx-older"><summary class="hint">Ältere METAR (${d.metar.length - 1})</summary>${d.metar.slice(1).map(m => `<p class="pre" style="opacity:.65">${esc(m)}</p>`).join('')}</details>` : ''}
           ${showTaf ? `<h3 style="margin-top:14px">TAF</h3><p class="pre">${esc(d.taf || 'Kein TAF verfügbar.')}</p>` : ''}
+          ${showAtis ? atisHtml(id) : ''}
         </div>`;
-      }).join('') + `<p class="hint" style="grid-column:1/-1">METAR: ${esc(res.sourceName)}${showTaf ? ` · TAF: ${esc(res.tafSourceName)}` : ''}</p>`;
+      }).join('') + `<p class="hint" style="grid-column:1/-1">METAR: ${esc(res.sourceName)}${showTaf ? ` · TAF: ${esc(res.tafSourceName)}` : ''}${showAtis ? ' · ATIS: VATSIM-Livedaten (nur wenn ein ATIS-Lotse online ist)' : ''}</p>`;
     };
 
     const get = async () => {
@@ -81,8 +127,9 @@ export default {
       out.innerHTML = '<p class="hint">Lade …</p>';
       try {
         const res = await ctx.api.weather(ids, { source: sel.value, taf: showTaf });
-        last = { res, ids, taf: showTaf, source: sel.value };
+        last = { res, ids, taf: showTaf, source: sel.value, atis: null };
         draw();
+        if (showAtis) loadAtis(ids);
       } catch (e) {
         last = null;
         out.innerHTML = `<div class="card" style="grid-column:1/-1"><p class="error">${esc(errMsg(e))}</p>
@@ -110,6 +157,12 @@ export default {
       // TAF erst nachladen, wenn sie beim letzten Abruf nicht dabei waren
       if (showTaf && last && !last.taf) get();
       else draw();
+    });
+    page.querySelector('[data-r=atis]').addEventListener('change', e => {
+      showAtis = e.target.checked;
+      localStorage.setItem(LS_ATIS, showAtis ? '1' : '0');
+      if (showAtis && last && !last.atis) loadAtis(last.ids);
+      draw();
     });
     ctx.on('settings', syncSource);
     syncSource();
