@@ -46,8 +46,8 @@ Unter **Releases** im GitHub-Repo liegt zu jeder Version `SimEFB Setup <Version>
 ### Selbst als Windows-Programm bauen (.exe)
 
 **`build.bat`** doppelklicken (oder `npm run dist` in der Eingabeaufforderung im Projektordner). Ergebnis im Ordner `dist`:
-- `SimEFB Setup 0.3.3.exe` – Installer mit Startmenü- und Desktop-Verknüpfung
-- `SimEFB-0.3.3-portable.exe` – läuft ohne Installation
+- `SimEFB Setup 0.3.4.exe` – Installer mit Startmenü- und Desktop-Verknüpfung
+- `SimEFB-0.3.4-portable.exe` – läuft ohne Installation
 
 Hinweis: Die EXE ist nicht signiert. Windows SmartScreen zeigt beim ersten Start eine Warnung; über „Weitere Informationen → Trotzdem ausführen“ starten. Ein eigenes Programmsymbol kann als `build/icon.ico` (256×256) abgelegt werden.
 
