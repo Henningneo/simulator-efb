@@ -679,3 +679,4 @@ body.nav-collapsed .nav-item.active { box-shadow: none; }
 .wx-atis-h { display: flex; align-items: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
 .atis-letter { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 6px; background: var(--accent); color: var(--accent-text); font-family: var(--font-mono); font-weight: 700; font-size: 15px; }
 .wx-atis { white-space: pre-wrap; }
+.wx-acdm { margin-top: 8px; }

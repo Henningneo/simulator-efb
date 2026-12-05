@@ -3,6 +3,7 @@
 import { esc, errMsg } from '../util.js';
 import { ofpSummary } from './ofp-util.js';
 import { parseMetar } from './metar.js';
+import { icon } from '../icons.js';
 
 const SOURCES = [
   ['awc', 'aviationweather.gov (NOAA)', 'Realwetter, METAR und TAF, kostenlos ohne Konto.'],
@@ -11,6 +12,8 @@ const SOURCES = [
 ];
 const LS_TAF = 'efb.wx.showTaf';
 const LS_ATIS = 'efb.wx.showAtis';
+// ATIS weist auf A-CDM / EOBT-Meldung über das VATSIM-VDGS hin
+const ACDM_RE = /\bA[- ]?CDM\b|\bVDGS\b|\bEOBT\b|VATS\.IM/i;
 
 // ATIS-Buchstabe: aus dem Datenfeld, sonst aus dem Text ("INFORMATION K")
 function atisLetter(a) {
@@ -90,7 +93,8 @@ export default {
         const text = (a.text || []).join(' ').trim();
         return `<h3 class="wx-atis-h">VATSIM-ATIS${kind ? ` ${kind}` : ''} ${l ? `<span class="atis-letter">${esc(l)}</span>` : ''}
             <span class="hint mono" style="margin-left:auto">${esc(a.callsign)} · ${esc(a.frequency || '')}${t ? ` · ${t}` : ''}</span></h3>
-          <p class="pre wx-atis">${text ? esc(text) : '<span class="muted">Kein ATIS-Text.</span>'}</p>`;
+          <p class="pre wx-atis">${text ? esc(text) : '<span class="muted">Kein ATIS-Text.</span>'}</p>
+          ${ACDM_RE.test(text) ? `<div class="row wx-acdm"><button class="btn small" data-a="vdgs">${icon('dock')} A-CDM: EOBT im VDGS melden</button></div>` : ''}`;
       }).join('');
     };
 
@@ -146,6 +150,12 @@ export default {
       get();
     });
     input.addEventListener('keydown', e => e.key === 'Enter' && get());
+    out.addEventListener('click', e => {
+      if (!e.target.closest('[data-a=vdgs]')) return;
+      const vdgs = (ctx.settings.panels || []).find(p => p.id === 'vdgs' && p.enabled !== false);
+      if (vdgs) ctx.navigate('panel:vdgs');
+      else ctx.api.openExternal('https://vats.im/vdgs');
+    });
     sel.addEventListener('change', async () => {
       await ctx.saveSettings({ weather: { ...(ctx.settings.weather || {}), source: sel.value } });
       syncSource();
