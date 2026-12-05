@@ -118,7 +118,7 @@ function rebuildNav() {
     : '';
   nav.innerHTML = pinHtml + order
     .map(g => {
-      const list = groups.get(g).filter(m => !pinned.includes(m.id));
+      const list = groups.get(g);
       return list.length ? `<div class="nav-group">${esc(g)}</div>` + list.map(item).join('') : '';
     })
     .join('');
