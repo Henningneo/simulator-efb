@@ -110,7 +110,7 @@ function rebuildNav() {
   const pinned = (ctx.settings.pinnedNav || []).filter(id => modules.some(m => m.id === id));
   const item = m => {
     const on = pinned.includes(m.id);
-    return `<button class="nav-item${on ? ' pinned' : ''}" data-id="${esc(m.id)}"><span class="nav-ic">${icon(m.icon)}</span><span class="nav-label">${esc(m.title)}</span>` +
+    return `<button class="nav-item${on ? ' pinned' : ''}" data-id="${esc(m.id)}" title="${esc(m.title)}"><span class="nav-ic">${icon(m.icon)}</span><span class="nav-label">${esc(m.title)}</span>` +
       `<span class="nav-pin" role="button" tabindex="-1" data-pin="${esc(m.id)}" title="${on ? 'Lösen' : 'Oben anpinnen'}">${icon('pin')}</span></button>`;
   };
   const pinHtml = pinned.length
@@ -252,6 +252,25 @@ function setupSettingsButton() {
   b.addEventListener('click', () => navigate('settings'));
 }
 
+function setupNavToggle() {
+  const b = $('#btn-nav');
+  if (!b) return;
+  b.innerHTML = icon('sidebar');
+  const KEY = 'efb.nav.collapsed';
+  const apply = on => {
+    document.body.classList.toggle('nav-collapsed', on);
+    b.classList.toggle('active', on);
+    b.title = on ? 'Seitenleiste ausklappen' : 'Seitenleiste einklappen';
+  };
+  apply(localStorage.getItem(KEY) === '1');
+  b.addEventListener('click', () => {
+    const on = !document.body.classList.contains('nav-collapsed');
+    localStorage.setItem(KEY, on ? '1' : '0');
+    apply(on);
+    window.dispatchEvent(new Event('resize'));
+  });
+}
+
 function setupPin() {
   const b = $('#btn-pin');
   if (api.isWeb) { b.hidden = true; return; }
@@ -284,6 +303,7 @@ async function init() {
   });
 
   setupPin();
+  setupNavToggle();
   setupSettingsButton();
   renderFlightInfo();
   startClock();
